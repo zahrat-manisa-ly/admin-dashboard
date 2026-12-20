@@ -7,7 +7,7 @@ import { accessApi, loadSessionAccount, type SessionAccount } from "@/lib/api/se
 import { authApi } from "@/lib/api/services/auth";
 import type { CurrentUser } from "@/lib/api/types/access";
 import type { AcceptLoginTermsResult, LoginResult } from "@/lib/api/types/auth";
-import { currentUserKey } from "@/lib/query/query-client";
+import { sessionKeys } from "@/lib/query/keys";
 
 export function useSessionMutations() {
   const client = useQueryClient();
@@ -17,7 +17,7 @@ export function useSessionMutations() {
   };
   return {
     login: useMutation<LoginResult | CurrentUser, Error, { email: string; password: string; remember_me?: boolean }>({
-      mutationKey: ["session", "login"],
+      mutationKey: sessionKeys.login,
       mutationFn: (input) =>
         isMockApi
           ? accessApi.login({ email: input.email, password: input.password })
@@ -31,25 +31,25 @@ export function useSessionMutations() {
         const account: SessionAccount =
           "access_token" in result ? await loadSessionAccount() : { profile: null, user: result };
         await reset();
-        client.setQueryData(currentUserKey, account);
+        client.setQueryData(sessionKeys.currentUser, account);
       },
     }),
     acceptLoginTerms: useMutation<AcceptLoginTermsResult, Error, string>({
-      mutationKey: ["session", "accept-login-terms"],
+      mutationKey: sessionKeys.acceptLoginTerms,
       mutationFn: (transactionToken) => authApi.acceptLoginTerms(transactionToken),
       onSuccess: async (result) => {
         if ("challenge_token" in result) return;
         const account = await loadSessionAccount();
         await reset();
-        client.setQueryData(currentUserKey, account);
+        client.setQueryData(sessionKeys.currentUser, account);
       },
     }),
     logout: useMutation({
-      mutationKey: ["session", "logout"],
+      mutationKey: sessionKeys.logout,
       mutationFn: accessApi.logout,
       onSettled: async () => {
         await reset();
-        client.setQueryData(currentUserKey, null);
+        client.setQueryData(sessionKeys.currentUser, null);
       },
     }),
   };

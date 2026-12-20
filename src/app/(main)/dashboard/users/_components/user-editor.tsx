@@ -24,6 +24,7 @@ import { usersApi } from "@/lib/api/services/users";
 import type { RoleWithPermissionsResponse } from "@/lib/api/types/authorization";
 import type { CreateUserRequest, UpdateEmployeeRequest, User } from "@/lib/api/types/users";
 import { notify } from "@/lib/notify";
+import { usersKeys } from "@/lib/query/keys";
 
 export function UserEditor({
   userId,
@@ -38,9 +39,9 @@ export function UserEditor({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const busy = useIsMutating({ mutationKey: ["users-v1", "editor"] }) > 0;
+  const busy = useIsMutating({ mutationKey: usersKeys.editor.all }) > 0;
   const userQuery = useQuery({
-    queryKey: ["users-v1", "detail", userId],
+    queryKey: usersKeys.detail(userId),
     queryFn: ({ signal }) => usersApi.get(userId ?? "", signal),
     enabled: Boolean(userId),
   });
@@ -92,9 +93,9 @@ function UserEditorForm({
   onSaved: () => void;
 }) {
   const [roleId, setRoleId] = useState(roles[0]?.id ?? "");
-  const create = useMutation({ mutationKey: ["users-v1", "editor", "create"], mutationFn: usersApi.create });
+  const create = useMutation({ mutationKey: usersKeys.editor.create, mutationFn: usersApi.create });
   const update = useMutation({
-    mutationKey: ["users-v1", "editor", "update"],
+    mutationKey: usersKeys.editor.update,
     mutationFn: (input: UpdateEmployeeRequest) => usersApi.update(user?.id ?? "", input),
   });
   const pending = create.isPending || update.isPending;

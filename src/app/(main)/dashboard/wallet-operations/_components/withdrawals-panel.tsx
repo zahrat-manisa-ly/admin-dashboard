@@ -20,6 +20,7 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import { adminWalletOperationApi } from "@/lib/api/services/admin-wallet-operation";
 import type { AdminWithdrawalDetail } from "@/lib/api/types/admin-wallet-operation";
 import { notify } from "@/lib/notify";
+import { walletOperationKeys } from "@/lib/query/keys";
 
 import { DetailFields } from "./detail-fields";
 import { OperationPagination } from "./operation-pagination";
@@ -39,7 +40,7 @@ export function WithdrawalsPanel() {
 
   //--------list----//
   const listQuery = useQuery({
-    queryKey: ["admin-wallet-operations", "withdrawals", page, pageSize, status],
+    queryKey: walletOperationKeys.withdrawals.list(page, pageSize, status),
     queryFn: ({ signal }) =>
       adminWalletOperationApi.listWithdrawals({ page, size: pageSize, status: status || null }, signal),
     placeholderData: keepPreviousData,
@@ -48,7 +49,7 @@ export function WithdrawalsPanel() {
 
   //--------detail----//
   const detailQuery = useQuery({
-    queryKey: ["admin-wallet-operations", "withdrawal", selectedId],
+    queryKey: walletOperationKeys.withdrawal(selectedId),
     queryFn: ({ signal }) => adminWalletOperationApi.getWithdrawal(selectedId ?? "", signal),
     enabled: Boolean(selectedId),
   });
@@ -74,9 +75,9 @@ export function WithdrawalsPanel() {
   const total = pageInfo?.total ?? 0;
 
   function invalidateWithdrawals() {
-    void queryClient.invalidateQueries({ queryKey: ["admin-wallet-operations", "withdrawals"] });
+    void queryClient.invalidateQueries({ queryKey: walletOperationKeys.withdrawals.all });
     if (selectedId) {
-      void queryClient.invalidateQueries({ queryKey: ["admin-wallet-operations", "withdrawal", selectedId] });
+      void queryClient.invalidateQueries({ queryKey: walletOperationKeys.withdrawal(selectedId) });
     }
   }
 

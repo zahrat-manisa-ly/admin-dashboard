@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useI18n } from "@/i18n/language-provider";
 import { adminWalletApi } from "@/lib/api/services/admin-wallet";
 import type { WalletHistoryItem } from "@/lib/api/types/admin-wallet";
+import { walletKeys } from "@/lib/query/keys";
 
 import { CopyValueButton } from "./copy-value-button";
 
@@ -32,7 +33,7 @@ export function MerchantWalletHistory() {
 
   //--------history----//
   const historyQuery = useInfiniteQuery({
-    queryKey: ["admin-wallet", "merchant-history", pageLimit],
+    queryKey: walletKeys.merchantHistory(pageLimit),
     queryFn: ({ pageParam, signal }) =>
       adminWalletApi.getMerchantWalletHistory({ limit: pageLimit, beforeJournalId: pageParam }, signal),
     initialPageParam: null as string | null,

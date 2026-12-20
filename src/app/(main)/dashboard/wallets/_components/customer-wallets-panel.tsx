@@ -34,6 +34,7 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import { adminWalletApi } from "@/lib/api/services/admin-wallet";
 import type { CustomerWallet, CustomerWalletMapping } from "@/lib/api/types/admin-wallet";
 import { notify } from "@/lib/notify";
+import { walletKeys } from "@/lib/query/keys";
 import { getInitials } from "@/lib/utils";
 
 import { CopyValueButton } from "./copy-value-button";
@@ -55,7 +56,7 @@ export function CustomerWalletsPanel() {
 
   //--------list----//
   const walletsQuery = useQuery({
-    queryKey: ["admin-wallet", "customers", page, pageSize],
+    queryKey: walletKeys.customers.list(page, pageSize),
     queryFn: ({ signal }) => adminWalletApi.listCustomerWallets({ page, size: pageSize }, signal),
     placeholderData: keepPreviousData,
   });
@@ -63,7 +64,7 @@ export function CustomerWalletsPanel() {
 
   //--------detail----//
   const detailQuery = useQuery({
-    queryKey: ["admin-wallet", "customer", selectedUserId],
+    queryKey: walletKeys.customer(selectedUserId),
     queryFn: ({ signal }) => adminWalletApi.getCustomerWallet(selectedUserId ?? "", signal),
     enabled: Boolean(selectedUserId),
   });
@@ -78,7 +79,7 @@ export function CustomerWalletsPanel() {
       setUserId("");
       setUserIdError("");
       setPage(1);
-      await queryClient.invalidateQueries({ queryKey: ["admin-wallet", "customers"] });
+      await queryClient.invalidateQueries({ queryKey: walletKeys.customers.all });
     },
     onError: (error) => {
       notify.error(getApiErrorMessage(error));
@@ -95,7 +96,7 @@ export function CustomerWalletsPanel() {
       setFreezeTarget(null);
       setFreezeReason("");
       setFreezeReasonError("");
-      await queryClient.invalidateQueries({ queryKey: ["admin-wallet", "customers"] });
+      await queryClient.invalidateQueries({ queryKey: walletKeys.customers.all });
     },
     onError: (error) => {
       notify.error(getApiErrorMessage(error));

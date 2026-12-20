@@ -60,6 +60,7 @@ const mockAdapter: AxiosAdapter = async (config) => {
 
 export const apiClient = axios.create({
   baseURL,
+  withCredentials: false,
   timeout: 15000,
   ...(isMockApi ? { adapter: mockAdapter } : {}),
 });

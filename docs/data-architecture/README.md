@@ -68,10 +68,12 @@ NEXT_PUBLIC_API_URL=https://api.example.com
 
 ## Query Keys وعمليات التعديل
 
-- توضع المفاتيح في `dashboard/_components/access/access.queries.ts` بالقرب من الشاشات التي تقرأ المجال.
+- تُعرَّف جميع Query Keys وMutation Keys في `src/lib/query/keys.ts`. الشاشات تستورد المفتاح ولا تكتب المصفوفة يدوياً.
+- كل مجال يملك مصنعاً هرمياً مثل `usersKeys.all` و`usersKeys.list(...)` و`usersKeys.detail(...)` حتى يكون الإبطال دقيقاً.
+- `query-client.ts` و`catalog.ts` لا يعرّفان مفاتيح. الأول يضبط QueryClient، والثاني يضبط `staleTime` لبيانات المرجع.
 - مفاتيح بيانات الوصول تبدأ بـ`["access", currentUser.id]`. هذا يمنع ظهور كاش حساب سابق بعد تبديل الحساب.
 - أي فلتر أو ترتيب أو Pagination يدخل في Query Key.
-- بعد mutation يجب إبطال مفاتيح المجال المتأثر فقط. تطبيق المستخدمين والأدوار يبطل `accessKeys.scope(ownerId)` وبيانات المستخدم الحالي عند الحاجة.
+- بعد mutation يجب إبطال مفاتيح المجال المتأثر فقط. تطبيق المستخدمين والأدوار يبطل مفاتيح المجال وبيانات المستخدم الحالي عند الحاجة.
 - لا تنسخ نتيجة `useQuery` إلى state أو Zustand.
 - `queryFn` يستقبل `signal` ويمرره إلى Axios لإلغاء الطلبات البائدة.
 
@@ -103,7 +105,7 @@ NEXT_PUBLIC_API_URL=https://api.example.com
 1. أضف المسارات في `src/lib/api/endpoints.ts`.
 2. عرف schema وأنواع الاستجابة في `src/lib/api/types/<domain>.ts`.
 3. أضف دوال Axios في `src/lib/api/services/<domain>.ts` والتحقق عبر Zod.
-4. عرف query keys و`queryOptions` بجانب الشاشة في `*.queries.ts`.
+4. أضف مفاتيح المجال في `src/lib/query/keys.ts`، ثم استخدمها من الشاشة أو من `*.queries.ts`.
 5. ضع المكونات التفاعلية داخل `_components` مع `useQuery` أو `useMutation`.
 6. أضف Skeleton وError state وSpinner للعمليات.
 7. اعلن صلاحية route وعنصر التنقل، وتحقق منها داخل Python.
@@ -113,6 +115,7 @@ NEXT_PUBLIC_API_URL=https://api.example.com
 
 - لا Axios مباشرة داخل JSX أو event handler خارج ملف `services`.
 - لا مسارات API كنصوص خارج `endpoints.ts`.
+- لا Query Keys أو Mutation Keys كنصوص خارج `src/lib/query/keys.ts`.
 - لا عقود API أو دوال اتصال داخل `_components`.
 - لا بيانات API في Zustand أو `localStorage`.
 - لا `useEffect` لجلب بيانات API.

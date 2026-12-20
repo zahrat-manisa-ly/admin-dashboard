@@ -32,6 +32,7 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import { notificationsApi } from "@/lib/api/services/notifications";
 import type { Notification, NotificationReadFilter } from "@/lib/api/types/notifications";
 import { notify } from "@/lib/notify";
+import { notificationsKeys } from "@/lib/query/keys";
 import { cn } from "@/lib/utils";
 
 const pageSize = 20;
@@ -61,7 +62,7 @@ export function NotificationsWorkspace() {
 
   //--------list----//
   const listQuery = useInfiniteQuery({
-    queryKey: ["notifications-v1", filter],
+    queryKey: notificationsKeys.list(filter),
     queryFn: ({ pageParam, signal }) =>
       notificationsApi.list({ cursor: pageParam, size: pageSize, readStatus: filter }, signal),
     initialPageParam: 1,
@@ -79,7 +80,7 @@ export function NotificationsWorkspace() {
   const readCount = summary?.is_read_count ?? 0;
   const unreadCount = Math.max(total - readCount, 0);
 
-  const invalidate = () => client.invalidateQueries({ queryKey: ["notifications-v1"] });
+  const invalidate = () => client.invalidateQueries({ queryKey: notificationsKeys.all });
 
   //--------mutations----//
   const markRead = useMutation({

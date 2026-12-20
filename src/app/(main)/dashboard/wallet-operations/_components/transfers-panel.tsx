@@ -16,6 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/i18n/language-provider";
 import { adminWalletOperationApi } from "@/lib/api/services/admin-wallet-operation";
 import type { TransferResponse } from "@/lib/api/types/admin-wallet-operation";
+import { walletOperationKeys } from "@/lib/query/keys";
 
 import { DetailFields } from "./detail-fields";
 import { OperationPagination } from "./operation-pagination";
@@ -32,7 +33,7 @@ export function TransfersPanel() {
 
   //--------list----//
   const listQuery = useQuery({
-    queryKey: ["admin-wallet-operations", "transfers", page, pageSize, status],
+    queryKey: walletOperationKeys.transfers.list(page, pageSize, status),
     queryFn: ({ signal }) =>
       adminWalletOperationApi.listTransfers({ page, size: pageSize, status: status || null }, signal),
     placeholderData: keepPreviousData,
@@ -41,7 +42,7 @@ export function TransfersPanel() {
 
   //--------detail----//
   const detailQuery = useQuery({
-    queryKey: ["admin-wallet-operations", "transfer", selectedId],
+    queryKey: walletOperationKeys.transfer(selectedId),
     queryFn: ({ signal }) => adminWalletOperationApi.getTransfer(selectedId ?? "", signal),
     enabled: Boolean(selectedId),
   });

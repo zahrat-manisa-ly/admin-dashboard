@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/language-provider";
 import { getRoutePermission } from "@/lib/auth/permissions";
+import { accessKeys, sessionKeys } from "@/lib/query/keys";
 
 import { usePermissions } from "./access.queries";
 import { AccessError } from "./access-feedback";
@@ -18,7 +19,7 @@ import { AccessSkeleton } from "./access-skeleton";
 
 export function AccessGate({ children }: { children: ReactNode }) {
   const { currentUser, can, isPending, isError, error, refetch, isFetching } = usePermissions();
-  const switching = useIsMutating({ mutationKey: ["session"] }) > 0;
+  const switching = useIsMutating({ mutationKey: sessionKeys.all }) > 0;
   const pathname = usePathname();
   const router = useRouter();
   const client = useQueryClient();
@@ -28,7 +29,9 @@ export function AccessGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (isPending || isError || switching || currentUser) return;
-    void client.cancelQueries({ queryKey: ["access"] }).then(() => client.removeQueries({ queryKey: ["access"] }));
+    void client.cancelQueries({ queryKey: accessKeys.all }).then(() => {
+      client.removeQueries({ queryKey: accessKeys.all });
+    });
     router.replace("/login");
   }, [client, currentUser, isError, isPending, router, switching]);
 

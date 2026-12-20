@@ -1,12 +1,9 @@
-
 // Import TanStack Query core classes.
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 
 // Import the custom API error class.
 import { ApiError } from "@/lib/api/api-error";
-
-// Define a unique cache key for the current user.
-export const currentUserKey = ["session", "current-user"] as const;
+import { accessKeys, sessionKeys } from "@/lib/query/keys";
 
 // Create and configure a new QueryClient.
 export function createQueryClient() {
@@ -19,12 +16,12 @@ export function createQueryClient() {
     if (!(error instanceof ApiError) || error.status !== 401) return;
 
     // Clear the current user from the cache.
-    client.setQueryData(currentUserKey, null);
+    client.setQueryData(sessionKeys.currentUser, null);
 
     // Cancel all ongoing access-related queries.
-    void client.cancelQueries({ queryKey: ["access"] }).then(() => {
+    void client.cancelQueries({ queryKey: accessKeys.all }).then(() => {
       // Remove cached access-related data.
-      client.removeQueries({ queryKey: ["access"] });
+      client.removeQueries({ queryKey: accessKeys.all });
     });
   };
 
@@ -55,11 +52,7 @@ export function createQueryClient() {
         // Control automatic retries after query failures.
         retry: (failureCount, error) => {
           // Do not retry HTTP 4xx client errors.
-          if (
-            error instanceof ApiError &&
-            error.status > 0 &&
-            error.status < 500
-          ) return false;
+          if (error instanceof ApiError && error.status > 0 && error.status < 500) return false;
 
           // Allow only one retry for other errors.
           return failureCount < 1;

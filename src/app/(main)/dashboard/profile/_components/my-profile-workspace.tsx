@@ -27,7 +27,7 @@ import type {
   UpdateMyProfileRequest,
 } from "@/lib/api/types/auth";
 import { notify } from "@/lib/notify";
-import { currentUserKey } from "@/lib/query/query-client";
+import { sessionKeys } from "@/lib/query/keys";
 import { cn } from "@/lib/utils";
 
 import { MyProfileDetailsSection } from "./my-profile-details-section";
@@ -80,12 +80,12 @@ export function MyProfileWorkspace() {
   const profileQuery = useMyProfileQuery();
 
   const invalidateSession = async () => {
-    await client.invalidateQueries({ queryKey: currentUserKey });
+    await client.invalidateQueries({ queryKey: sessionKeys.currentUser });
   };
   //-------end-session-account----//
 
   const updateProfile = useMutation({
-    mutationKey: ["session", "my-profile", "update"],
+    mutationKey: sessionKeys.updateProfile,
     mutationFn: (input: UpdateMyProfileRequest) => authApi.updateMyProfile(input),
     onSuccess: async () => {
       await invalidateSession();
@@ -95,17 +95,17 @@ export function MyProfileWorkspace() {
   });
 
   const changePassword = useMutation({
-    mutationKey: ["session", "my-profile", "change-password"],
+    mutationKey: sessionKeys.changePassword,
     mutationFn: (input: ChangePasswordRequest) => authApi.changePassword(input),
     onSuccess: () => notify.success(t("profile.passwordUpdated")),
     onError: (error) => notify.error(getApiErrorMessage(error)),
   });
 
   const deleteAccount = useMutation({
-    mutationKey: ["session", "my-profile", "delete"],
+    mutationKey: sessionKeys.deleteAccount,
     mutationFn: (input: DeleteAccountRequest) => authApi.deleteMyAccount(input),
     onSuccess: async () => {
-      client.setQueryData(currentUserKey, null);
+      client.setQueryData(sessionKeys.currentUser, null);
       await client.cancelQueries();
       client.clear();
       router.replace("/login");

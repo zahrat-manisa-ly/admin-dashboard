@@ -7,7 +7,7 @@ import { isMockApi } from "@/lib/api/client";
 import { loadSessionAccount, type SessionAccount } from "@/lib/api/services/access";
 import { hasPermission, type Permission } from "@/lib/auth/permissions";
 import { catalogStaleTime } from "@/lib/query/catalog";
-import { currentUserKey } from "@/lib/query/query-client";
+import { sessionKeys } from "@/lib/query/keys";
 
 //--------session-account----//
 function selectCurrentUser(account: SessionAccount | null) {
@@ -20,7 +20,7 @@ function selectMyProfile(account: SessionAccount | null) {
 
 export function sessionQueryOptions() {
   return queryOptions({
-    queryKey: currentUserKey,
+    queryKey: sessionKeys.currentUser,
     queryFn: async ({ signal }) => {
       try {
         return await loadSessionAccount(signal);

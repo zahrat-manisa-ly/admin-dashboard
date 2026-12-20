@@ -27,8 +27,7 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import { authApi } from "@/lib/api/services/auth";
 import type { TrustedBrowser } from "@/lib/api/types/auth";
 import { notify } from "@/lib/notify";
-
-const trustedBrowsersKey = ["session", "trusted-browsers"] as const;
+import { sessionKeys } from "@/lib/query/keys";
 
 export function MyProfileTrustedBrowsersSection() {
   const { formatDateTime, t } = useI18n();
@@ -39,13 +38,13 @@ export function MyProfileTrustedBrowsersSection() {
 
   //--------fetch-data----//
   const browsersQuery = useQuery({
-    queryKey: trustedBrowsersKey,
+    queryKey: sessionKeys.trustedBrowsers,
     queryFn: ({ signal }) => authApi.listTrustedBrowsers(signal),
   });
   //-------end-fetch-data----//
 
   const refresh = async () => {
-    await client.invalidateQueries({ queryKey: trustedBrowsersKey });
+    await client.invalidateQueries({ queryKey: sessionKeys.trustedBrowsers });
   };
 
   //--------remove-browser----//

@@ -17,6 +17,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { getApiErrorMessage } from "@/lib/api/api-error";
 import { authApi } from "@/lib/api/services/auth";
 import { notify } from "@/lib/notify";
+import { termsKeys } from "@/lib/query/keys";
 
 export function LoginTermsStep({ transactionToken, onBack }: { transactionToken: string; onBack: () => void }) {
   const router = useRouter();
@@ -24,7 +25,7 @@ export function LoginTermsStep({ transactionToken, onBack }: { transactionToken:
   const [accepted, setAccepted] = useState(false);
   //--------current-terms----//
   const termsQuery = useQuery({
-    queryKey: ["terms", "current"],
+    queryKey: termsKeys.current,
     queryFn: ({ signal }) => authApi.getCurrentTerms(signal),
   });
   //-------end-current-terms----//

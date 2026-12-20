@@ -15,6 +15,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { useI18n } from "@/i18n/language-provider";
 import { customersApi } from "@/lib/api/services/customers";
 import { catalogStaleTime } from "@/lib/query/catalog";
+import { customersKeys } from "@/lib/query/keys";
 
 import { CustomersKpis } from "./customers-kpis";
 
@@ -37,7 +38,7 @@ export function CustomersWorkspace() {
   }, []);
 
   const customersQuery = useQuery({
-    queryKey: ["customers-v1", page, pageSize, query],
+    queryKey: customersKeys.list(page, pageSize, query),
     queryFn: ({ signal }) => customersApi.list({ page, size: pageSize, search: query }, signal),
     placeholderData: keepPreviousData,
     enabled: can("clients:read"),

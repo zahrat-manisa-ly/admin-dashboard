@@ -23,6 +23,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/i18n/language-provider";
 import { adminWalletApi } from "@/lib/api/services/admin-wallet";
 import type { MerchantWalletSummary, WalletConfiguration, WalletKind } from "@/lib/api/types/admin-wallet";
+import { walletKeys } from "@/lib/query/keys";
 import { cn } from "@/lib/utils";
 
 import { CopyValueButton } from "./copy-value-button";
@@ -36,11 +37,11 @@ function formatMinor(value: string, formatNumber: (amount: number) => string) {
 export function MerchantOverview() {
   const { t, formatNumber } = useI18n();
   const merchantQuery = useQuery({
-    queryKey: ["admin-wallet", "merchant"],
+    queryKey: walletKeys.merchant,
     queryFn: ({ signal }) => adminWalletApi.getMerchantWallet(signal),
   });
   const configurationQuery = useQuery({
-    queryKey: ["admin-wallet", "configuration"],
+    queryKey: walletKeys.configuration,
     queryFn: ({ signal }) => adminWalletApi.getConfiguration(signal),
   });
 

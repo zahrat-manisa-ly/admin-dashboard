@@ -35,6 +35,7 @@ import { usersApi } from "@/lib/api/services/users";
 import type { RoleWithPermissionsResponse } from "@/lib/api/types/authorization";
 import type { Invitation } from "@/lib/api/types/users";
 import { notify } from "@/lib/notify";
+import { usersKeys } from "@/lib/query/keys";
 
 type InvitationsTableProps = {
   ar: boolean;
@@ -77,11 +78,11 @@ export function InvitationsTable({
   const client = useQueryClient();
   const [revoking, setRevoking] = useState<Invitation | null>(null);
   const invitationsQuery = useQuery({
-    queryKey: ["users-v1", "invitations", page, pageSize],
+    queryKey: usersKeys.invitations.list(page, pageSize),
     queryFn: ({ signal }) => usersApi.invitations({ page, size: pageSize, includeHistory: false }, signal),
   });
 
-  const invalidate = () => client.invalidateQueries({ queryKey: ["users-v1", "invitations"] });
+  const invalidate = () => client.invalidateQueries({ queryKey: usersKeys.invitations.all });
 
   const resend = useMutation({
     mutationFn: (id: string) => usersApi.resendInvitation(id),

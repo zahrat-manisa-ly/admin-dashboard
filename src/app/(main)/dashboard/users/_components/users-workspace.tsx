@@ -38,7 +38,8 @@ import { getApiErrorMessage } from "@/lib/api/api-error";
 import { usersApi } from "@/lib/api/services/users";
 import type { User } from "@/lib/api/types/users";
 import { notify } from "@/lib/notify";
-import { authorizationKeys, catalogStaleTime } from "@/lib/query/catalog";
+import { catalogStaleTime } from "@/lib/query/catalog";
+import { authorizationKeys, usersKeys } from "@/lib/query/keys";
 
 import { InvitationsTable } from "./invitations-table";
 import { UserEditor } from "./user-editor";
@@ -64,7 +65,7 @@ export function UsersWorkspace() {
   const [deleting, setDeleting] = useState<User | null>(null);
 
   const usersQuery = useQuery({
-    queryKey: ["users-v1", params.page, params.pageSize],
+    queryKey: usersKeys.list(params.page, params.pageSize),
     queryFn: ({ signal }) => usersApi.list(params.page, params.pageSize, signal),
     placeholderData: keepPreviousData,
     enabled: can("users:read"),
@@ -72,7 +73,7 @@ export function UsersWorkspace() {
 
   const total = usersQuery.data?.total ?? 0;
   const snapshotQuery = useQuery({
-    queryKey: ["users-v1", "snapshot", total],
+    queryKey: usersKeys.snapshot(total),
     queryFn: ({ signal }) => usersApi.list(1, Math.min(total, SNAPSHOT_CAP), signal),
     enabled: can("users:read") && total > 0,
     staleTime: 60_000,
@@ -86,12 +87,12 @@ export function UsersWorkspace() {
   });
 
   const invitationsCount = useQuery({
-    queryKey: ["users-v1", "invitations", "count"],
+    queryKey: usersKeys.invitations.count,
     queryFn: ({ signal }) => usersApi.invitations({ page: 1, size: 1 }, signal),
     enabled: can("users:read"),
   });
 
-  const invalidate = () => client.invalidateQueries({ queryKey: ["users-v1"] });
+  const invalidate = () => client.invalidateQueries({ queryKey: usersKeys.all });
 
   const blocking = useMutation({
     mutationFn: ({ id, blocked }: { id: string; blocked: boolean }) => usersApi.setBlocked(id, blocked),

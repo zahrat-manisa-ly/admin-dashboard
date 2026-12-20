@@ -15,8 +15,8 @@ import { authorizationApi } from "@/lib/api/services/authorization";
 import type { RoleWithPermissionsResponse } from "@/lib/api/types/authorization";
 import { groupPermissions, type PermissionMatrix } from "@/lib/auth/permissions";
 import { notify } from "@/lib/notify";
-import { authorizationKeys, catalogStaleTime } from "@/lib/query/catalog";
-import { currentUserKey } from "@/lib/query/query-client";
+import { catalogStaleTime } from "@/lib/query/catalog";
+import { authorizationKeys, sessionKeys } from "@/lib/query/keys";
 
 function rowsFromMatrix(matrix: PermissionMatrix, assigned: Set<string>): ResourcePermissions[] {
   return matrix.resources.map((group) => ({
@@ -55,7 +55,7 @@ export function RolesWorkspace() {
   const refreshRoles = async () => {
     await Promise.all([
       client.invalidateQueries({ queryKey: authorizationKeys.roles }),
-      client.invalidateQueries({ queryKey: currentUserKey }),
+      client.invalidateQueries({ queryKey: sessionKeys.currentUser }),
     ]);
   };
 
