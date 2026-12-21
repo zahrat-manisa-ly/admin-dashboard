@@ -7,7 +7,7 @@ import { TransfersPanel } from "./transfers-panel";
 import { WithdrawalsPanel } from "./withdrawals-panel";
 
 export function WalletOperationsWorkspace() {
-  const { t } = useI18n();
+  const { t, direction } = useI18n();
 
   return (
     <div className="flex flex-col gap-5">
@@ -19,7 +19,7 @@ export function WalletOperationsWorkspace() {
       {/* //-------end-header----// */}
 
       {/* //--------tabs----// */}
-      <Tabs defaultValue="withdrawals">
+      <Tabs defaultValue="withdrawals" dir={direction}>
         <TabsList variant="line">
           <TabsTrigger value="withdrawals">{t("wallet-operations.withdrawals")}</TabsTrigger>
           <TabsTrigger value="transfers">{t("wallet-operations.transfers")}</TabsTrigger>

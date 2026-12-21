@@ -23,6 +23,9 @@ export const adminWalletOperationApi = {
           ...(params.page !== undefined ? { page: params.page } : {}),
           ...(params.size !== undefined ? { size: params.size } : {}),
           ...(params.status ? { status: params.status } : {}),
+          ...(params.account_number ? { account_number: params.account_number } : {}),
+          ...(params.iban_number ? { iban_number: params.iban_number } : {}),
+          ...(params.user_name ? { user_name: params.user_name } : {}),
         },
         signal,
       })

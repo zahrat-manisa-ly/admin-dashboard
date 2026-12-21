@@ -1,6 +1,7 @@
 export const endpoints = {
   authV1: {
-    login: "/api/v1/auth/login",
+    // Admin dashboard sign-in. Customer login is POST /api/v1/auth/login and rejects staff accounts.
+    login: "/api/v1/auth/admin/login",
     register: "/api/v1/auth/register",
     confirmRegister: "/api/v1/auth/register/confirm",
     forgotPassword: "/api/v1/auth/forgot-password",
@@ -57,8 +58,27 @@ export const endpoints = {
       `/api/v1/admin/wallet/withdrawals/${encodeURIComponent(withdrawalId)}/evidence`,
     transfers: "/api/v1/admin/wallet/transfers",
     transfer: (transferId: string) => `/api/v1/admin/wallet/transfers/${encodeURIComponent(transferId)}`,
+    deposits: "/api/v1/admin/wallet/deposits",
+    deposit: (depositId: string) => `/api/v1/admin/wallet/deposits/${encodeURIComponent(depositId)}`,
+    depositApprove: (depositId: string) => `/api/v1/admin/wallet/deposits/${encodeURIComponent(depositId)}/approve`,
+    depositReject: (depositId: string) => `/api/v1/admin/wallet/deposits/${encodeURIComponent(depositId)}/reject`,
+    rewardRules: "/api/v1/admin/wallet/reward-rules",
+    rewardRule: (action: string) => `/api/v1/admin/wallet/reward-rules/${encodeURIComponent(action)}`,
   },
   //-------end-admin-wallet----//
+  //--------admin-payments----//
+  adminPaymentsV1: {
+    cash: "/api/v1/admin/payments/cash",
+    cashOrder: (paymentId: string) => `/api/v1/admin/payments/cash-orders/${encodeURIComponent(paymentId)}`,
+    cashOrderApprove: (paymentId: string) =>
+      `/api/v1/admin/payments/cash-orders/${encodeURIComponent(paymentId)}/approve`,
+    cashOrderReject: (paymentId: string) =>
+      `/api/v1/admin/payments/cash-orders/${encodeURIComponent(paymentId)}/reject`,
+    tlyncReconciliation: "/api/v1/admin/payments/reconciliation/tlync",
+    tlyncReconciliationReport: (recId: string) =>
+      `/api/v1/admin/payments/reconciliation/tlync/${encodeURIComponent(recId)}`,
+  },
+  //-------end-admin-payments----//
   bookings: {},
   flights: {},
   finance: {},

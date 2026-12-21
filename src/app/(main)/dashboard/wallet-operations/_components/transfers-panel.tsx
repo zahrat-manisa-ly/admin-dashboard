@@ -3,14 +3,12 @@
 import { useState } from "react";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ArrowLeftRightIcon, FilterIcon } from "lucide-react";
+import { ArrowLeftRightIcon } from "lucide-react";
 
 import { AccessError } from "@/app/(main)/dashboard/_components/access/access-feedback";
+import { formatDinarAmount } from "@/app/(main)/dashboard/_components/format-amount";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/i18n/language-provider";
@@ -20,14 +18,15 @@ import { walletOperationKeys } from "@/lib/query/keys";
 
 import { DetailFields } from "./detail-fields";
 import { OperationPagination } from "./operation-pagination";
+import { OperationStatusBadge, transferStatuses, useStatusLabel } from "./operation-status";
 import { OperationTable } from "./operation-table";
+import { StatusFilter } from "./status-filter";
 
 const pageSize = 10;
 
 export function TransfersPanel() {
   const { t, formatNumber, formatDateTime, inlineEnd } = useI18n();
   const [page, setPage] = useState(1);
-  const [statusDraft, setStatusDraft] = useState("");
   const [status, setStatus] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -55,57 +54,26 @@ export function TransfersPanel() {
     <>
       <Card className="gap-0 py-0">
         {/* //--------header----// */}
-        <CardHeader className="border-b pt-(--card-spacing)">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex flex-col gap-1">
-              <CardTitle className="flex items-center gap-2">
-                {t("wallet-operations.transfers")}
-                {total > 0 ? (
-                  <Badge variant="secondary" className="bg-primary/10 font-normal text-primary">
-                    {t("wallet-operations.totalCount", { count: formatNumber(total) })}
-                  </Badge>
-                ) : null}
-              </CardTitle>
-              <CardDescription>{t("wallet-operations.summary")}</CardDescription>
-            </div>
-            <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-end lg:w-auto">
-              <Field className="min-w-0 flex-1 gap-1.5 lg:w-56">
-                <FieldLabel htmlFor="transfer-status-filter">{t("wallet-operations.statusFilter")}</FieldLabel>
-                <Input
-                  id="transfer-status-filter"
-                  value={statusDraft}
-                  placeholder={t("wallet-operations.statusPlaceholder")}
-                  onChange={(event) => setStatusDraft(event.target.value)}
-                />
-              </Field>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setPage(1);
-                    setStatus(statusDraft.trim());
-                  }}
-                >
-                  <FilterIcon data-icon="inline-start" />
-                  {t("wallet-operations.applyFilter")}
-                </Button>
-                {status ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setStatusDraft("");
-                      setStatus("");
-                      setPage(1);
-                    }}
-                  >
-                    {t("wallet-operations.clearFilter")}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
+        <CardHeader className="flex flex-col gap-4 border-b py-4!">
+          <div className="flex flex-col gap-1">
+            <CardTitle className="flex items-center gap-2">
+              {t("wallet-operations.transfers")}
+              {total > 0 ? (
+                <Badge variant="secondary" className="bg-primary/10 font-normal text-primary">
+                  {t("wallet-operations.totalCount", { count: formatNumber(total) })}
+                </Badge>
+              ) : null}
+            </CardTitle>
+            <CardDescription>{t("wallet-operations.summary")}</CardDescription>
           </div>
+          <StatusFilter
+            statuses={transferStatuses}
+            value={status}
+            onChange={(next) => {
+              setStatus(next);
+              setPage(1);
+            }}
+          />
         </CardHeader>
         {/* //-------end-header----// */}
 
@@ -176,43 +144,42 @@ function TransferDetails({
   transfer: TransferResponse;
   formatDateTime: (value: string) => string;
 }) {
-  const { t } = useI18n();
+  const { t, formatCurrency } = useI18n();
+  const statusLabel = useStatusLabel();
   const dash = t("wallet-operations.notAvailable");
 
   const rows = [
     { label: t("wallet-operations.id"), value: transfer.id, dir: "ltr" as const },
-    { label: t("wallet-operations.status"), value: transfer.status },
+    { label: t("wallet-operations.status"), value: statusLabel(transfer.status) },
     { label: t("wallet-operations.pendingAction"), value: transfer.pending_action ?? dash },
     {
       label: t("wallet-operations.amount"),
-      value: `${transfer.amount_minor} ${transfer.currency_code}`,
-      dir: "ltr" as const,
+      value: formatDinarAmount(transfer.amount_minor, transfer.currency_code, formatCurrency),
     },
     {
       label: t("wallet-operations.fee"),
-      value: transfer.fee_minor ? `${transfer.fee_minor} ${transfer.currency_code}` : dash,
-      dir: "ltr" as const,
+      value: transfer.fee_minor ? formatDinarAmount(transfer.fee_minor, transfer.currency_code, formatCurrency) : dash,
     },
     {
       label: t("wallet-operations.totalDeduction"),
-      value: transfer.total_deduction_minor ? `${transfer.total_deduction_minor} ${transfer.currency_code}` : dash,
-      dir: "ltr" as const,
+      value: transfer.total_deduction_minor
+        ? formatDinarAmount(transfer.total_deduction_minor, transfer.currency_code, formatCurrency)
+        : dash,
     },
     { label: t("wallet-operations.sender"), value: transfer.sender_name ?? dash },
     { label: t("wallet-operations.recipient"), value: transfer.recipient_name ?? dash },
-    { label: t("wallet-operations.created"), value: formatDateTime(transfer.created_at), dir: "ltr" as const },
+    { label: t("wallet-operations.created"), value: formatDateTime(transfer.created_at) },
     {
       label: t("wallet-operations.expiresAt"),
       value: transfer.expires_at ? formatDateTime(transfer.expires_at) : dash,
-      dir: "ltr" as const,
     },
   ];
 
   return (
     <div className="flex flex-col gap-4">
-      <Badge variant="secondary" className="w-fit font-normal">
-        {transfer.status}
-      </Badge>
+      <div>
+        <OperationStatusBadge status={transfer.status} />
+      </div>
       <DetailFields title={t("wallet-operations.fields")} rows={rows} />
     </div>
   );
