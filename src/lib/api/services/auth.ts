@@ -85,7 +85,7 @@ export const authApi = {
   //-------end-trusted-browsers----//
   async deleteMyAccount(input: DeleteAccountRequest): Promise<void> {
     try {
-      await apiClient.delete(endpoints.authV1.me, { data: input });
+      await apiClient.delete(endpoints.usersV1.me, { data: input });
     } finally {
       clearAccessToken();
     }

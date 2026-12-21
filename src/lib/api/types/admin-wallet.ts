@@ -2,15 +2,6 @@ import type { Page } from "@/lib/api/types/users";
 
 /** Contracts for the Admin wallet tag: /api/v1/admin/wallet. */
 
-//--------configuration----//
-/** GET /api/v1/admin/wallet/configuration */
-export interface WalletConfiguration {
-  merchant_wallet_id: string | null;
-  tlync_settlement_source_id: string | null;
-  cash_settlement_source_id: string | null;
-}
-//-------end-configuration----//
-
 //--------customer-wallets----//
 export type WalletCurrencyCode = "LYD";
 export type WalletKind = "customer" | "merchant";

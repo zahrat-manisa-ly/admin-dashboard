@@ -18,8 +18,8 @@ export const endpoints = {
   },
   usersV1: {
     list: "/api/v1/admin/users",
-    me: "/api/v1/users/me",
-    customers: "/api/v1/admin/users/c",
+    // Employee self-service: profile update and immediate account deletion. Customers use /api/v1/users/me.
+    me: "/api/v1/admin/users/me",
     customer: (id: string) => `/api/v1/admin/users/c/${encodeURIComponent(id)}`,
     invitations: "/api/v1/admin/users/invitations",
     invitationAccept: "/api/v1/users/invitations/accept",
@@ -43,7 +43,6 @@ export const endpoints = {
   },
   //--------admin-wallet----//
   adminWalletV1: {
-    configuration: "/api/v1/admin/wallet/configuration",
     customers: "/api/v1/admin/wallet/customers",
     customer: (userId: string) => `/api/v1/admin/wallet/customers/${encodeURIComponent(userId)}`,
     customerFreeze: (userId: string) => `/api/v1/admin/wallet/customers/${encodeURIComponent(userId)}/freeze`,

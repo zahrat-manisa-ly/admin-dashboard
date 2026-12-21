@@ -65,7 +65,6 @@ export const notificationsKeys = {
 export const walletKeys = {
   all: ["admin-wallet"] as const,
   merchant: ["admin-wallet", "merchant"] as const,
-  configuration: ["admin-wallet", "configuration"] as const,
   merchantHistory: (pageLimit: number) => ["admin-wallet", "merchant-history", pageLimit] as const,
   customers: {
     all: ["admin-wallet", "customers"] as const,

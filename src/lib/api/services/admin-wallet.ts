@@ -10,18 +10,11 @@ import type {
   ListCustomerWalletsParams,
   MerchantWalletHistoryParams,
   MerchantWalletSummary,
-  WalletConfiguration,
   WalletHistoryResponse,
   WalletResponse,
 } from "@/lib/api/types/admin-wallet";
 
 export const adminWalletApi = {
-  //--------configuration----//
-  async getConfiguration(signal?: AbortSignal): Promise<WalletConfiguration> {
-    return (await apiClient.get<WalletConfiguration>(endpoints.adminWalletV1.configuration, { signal })).data;
-  },
-  //-------end-configuration----//
-
   //--------customer-wallets----//
   async listCustomerWallets(params: ListCustomerWalletsParams = {}, signal?: AbortSignal): Promise<CustomerWalletPage> {
     return (

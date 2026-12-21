@@ -10,7 +10,16 @@ export interface Page<T> {
   pages: number;
 }
 
-/** GET /api/v1/users/c */
+/** Global KPIs returned by GET /api/v1/admin/users. They ignore list filters and search. */
+export interface AccountListKpis {
+  total_users?: number;
+  total_employees?: number;
+  total_customers?: number;
+  total_roles?: number;
+  pending_invitations?: number;
+}
+
+/** Customer KPIs shown on the customers screen. */
 export interface CustomerListKpis {
   total_customers?: number;
   active_customers?: number;

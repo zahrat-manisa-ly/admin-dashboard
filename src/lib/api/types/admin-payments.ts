@@ -10,19 +10,57 @@ export interface ListAdminDepositsParams {
   status?: string | null;
 }
 
-/** Item inside GET /api/v1/admin/wallet/deposits */
-export interface AdminDepositResponse {
+/** Receipt attached to a reviewed deposit or cash payment. */
+export interface AdminPaymentReceipt {
+  receipt_reference: string;
+  amount_minor: number | string;
+  currency: string;
+  currency_precision?: number | null;
+  order_id?: string | null;
+  payment_id?: string | null;
+  wallet_id?: string | null;
+  wallet_credit_minor?: number | string | null;
+  fee_minor?: number | string | null;
+  total_deduction_minor?: number | string | null;
+  requested_at?: string | null;
+  approved_at?: string | null;
+  received_at?: string | null;
+  user_name?: string | null;
+  approved_by_name?: string | null;
+  note?: string | null;
+  method?: string | null;
+  purpose?: string | null;
+}
+
+/** Fields shared by deposits and cash payments. Minor amounts may arrive as strings. */
+export interface AdminPaymentBase {
   id: string;
   method: string;
   purpose: string;
-  amount_minor: number;
+  amount_minor: number | string;
   currency: string;
+  currency_precision?: number | null;
+  currency_code?: string | null;
   fulfillment_status: string;
   payment_status: string;
   user_id: string;
-  created_at: string;
+  user_name?: string | null;
+  wallet_id?: string | null;
+  created_at?: string;
+  deposit_reference?: string | null;
+  fee_minor?: number | string | null;
+  total_deduction_minor?: number | string | null;
   receipt_reference?: string | null;
+  receipt?: AdminPaymentReceipt | null;
   review_note?: string | null;
+  reviewed_at?: string | null;
+  reviewed_by?: string | null;
+  reviewed_by_name?: string | null;
+}
+
+/** Item inside GET /api/v1/admin/wallet/deposits */
+export interface AdminDepositResponse extends AdminPaymentBase {
+  created_at: string;
 }
 
 export type AdminDepositPage = Page<AdminDepositResponse>;
@@ -50,20 +88,9 @@ export interface ListAdminCashPaymentsParams {
 }
 
 /** Item inside GET /api/v1/admin/payments/cash */
-export interface AdminCashPaymentResponse {
-  id: string;
+export interface AdminCashPaymentResponse extends AdminPaymentBase {
   order_id?: string | null;
-  method: string;
-  purpose: string;
-  amount_minor: number;
-  currency: string;
   payment_reference?: string | null;
-  payment_status: string;
-  fulfillment_status: string;
-  user_id: string;
-  created_at?: string;
-  receipt_reference?: string | null;
-  review_note?: string | null;
 }
 
 export type AdminCashPaymentPage = Page<AdminCashPaymentResponse>;

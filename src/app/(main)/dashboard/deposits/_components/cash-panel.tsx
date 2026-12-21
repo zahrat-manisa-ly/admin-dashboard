@@ -3,21 +3,16 @@
 import { useState } from "react";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { FilterIcon, WalletIcon } from "lucide-react";
+import { WalletIcon } from "lucide-react";
 
 import { AccessError } from "@/app/(main)/dashboard/_components/access/access-feedback";
-import { formatDinarAmount } from "@/app/(main)/dashboard/_components/format-amount";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/i18n/language-provider";
 import { adminPaymentsApi } from "@/lib/api/services/admin-payments";
-import type { AdminCashPaymentResponse, AdminDepositResponse } from "@/lib/api/types/admin-payments";
+import type { AdminCashPaymentResponse, AdminPaymentBase } from "@/lib/api/types/admin-payments";
 import {
   adminCashOrderQueryOptions,
   adminCashPaymentsListQueryOptions,
@@ -25,6 +20,8 @@ import {
 } from "@/lib/query/admin-payments";
 import { adminPaymentKeys } from "@/lib/query/keys";
 
+import { PaymentDetails } from "./payment-details";
+import { PaymentFilters } from "./payment-filters";
 import { PaymentsPagination } from "./payments-pagination";
 import { PaymentsTable } from "./payments-table";
 import { ReviewDialog } from "./review-dialog";
@@ -32,11 +29,9 @@ import { ReviewDialog } from "./review-dialog";
 const pageSize = 10;
 
 export function CashPanel() {
-  const { t, formatNumber, formatDateTime, inlineEnd } = useI18n();
+  const { t, formatNumber, inlineEnd } = useI18n();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
-  const [purposeDraft, setPurposeDraft] = useState("all");
-  const [statusDraft, setStatusDraft] = useState("all");
   const [purpose, setPurpose] = useState("");
   const [status, setStatus] = useState("");
   const [selected, setSelected] = useState<AdminCashPaymentResponse | null>(null);
@@ -87,80 +82,52 @@ export function CashPanel() {
     <>
       <Card className="gap-0 py-0">
         {/* //--------header----// */}
-        <CardHeader className="border-b pt-(--card-spacing)">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex flex-col gap-1">
-              <CardTitle className="flex items-center gap-2">
-                {t("deposits.cashQueue")}
-                {total > 0 ? (
-                  <Badge variant="secondary" className="bg-primary/10 font-normal text-primary">
-                    {t("deposits.totalCount", { count: formatNumber(total) })}
-                  </Badge>
-                ) : null}
-              </CardTitle>
-              <CardDescription>{t("deposits.emptyCashDescription")}</CardDescription>
-            </div>
-            <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-end lg:w-auto">
-              <Field className="min-w-0 flex-1 gap-1.5 lg:w-48">
-                <FieldLabel>{t("deposits.purposeFilter")}</FieldLabel>
-                <Select value={purposeDraft} onValueChange={setPurposeDraft}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="all">{t("deposits.all")}</SelectItem>
-                      <SelectItem value="wallet_deposit">{t("deposits.walletDeposit")}</SelectItem>
-                      <SelectItem value="order_payment">{t("deposits.orderPayment")}</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field className="min-w-0 flex-1 gap-1.5 lg:w-48">
-                <FieldLabel>{t("deposits.statusFilter")}</FieldLabel>
-                <Select value={statusDraft} onValueChange={setStatusDraft}>
-                  <SelectTrigger className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectItem value="all">{t("deposits.all")}</SelectItem>
-                      <SelectItem value="pending_approval">{t("deposits.pendingApproval")}</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-              </Field>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setPage(1);
-                    setPurpose(purposeDraft === "all" ? "" : purposeDraft);
-                    setStatus(statusDraft === "all" ? "" : statusDraft);
-                  }}
-                >
-                  <FilterIcon data-icon="inline-start" />
-                  {t("deposits.applyFilter")}
-                </Button>
-                {purpose || status ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setPurposeDraft("all");
-                      setStatusDraft("all");
-                      setPurpose("");
-                      setStatus("");
-                      setPage(1);
-                    }}
-                  >
-                    {t("deposits.clearFilter")}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
+        <CardHeader className="flex flex-col gap-4 border-b py-4!">
+          <div className="flex flex-col gap-1">
+            <CardTitle className="flex items-center gap-2">
+              {t("deposits.cashQueue")}
+              {total > 0 ? (
+                <Badge variant="secondary" className="bg-primary/10 font-normal text-primary">
+                  {t("deposits.totalCount", { count: formatNumber(total) })}
+                </Badge>
+              ) : null}
+            </CardTitle>
+            <CardDescription>{t("deposits.emptyCashDescription")}</CardDescription>
           </div>
+          <PaymentFilters
+            filters={[
+              {
+                key: "purpose",
+                label: t("deposits.purposeFilter"),
+                allLabel: t("deposits.allPurposes"),
+                value: purpose,
+                options: [
+                  { value: "wallet_deposit", label: t("deposits.walletDeposit") },
+                  { value: "order_payment", label: t("deposits.orderPayment") },
+                ],
+                onChange: (next) => {
+                  setPurpose(next);
+                  setPage(1);
+                },
+              },
+              {
+                key: "status",
+                label: t("deposits.statusFilter"),
+                allLabel: t("deposits.allStatuses"),
+                value: status,
+                options: [{ value: "pending_approval", label: t("deposits.pendingApproval") }],
+                onChange: (next) => {
+                  setStatus(next);
+                  setPage(1);
+                },
+              },
+            ]}
+            onClear={() => {
+              setPurpose("");
+              setStatus("");
+              setPage(1);
+            }}
+          />
         </CardHeader>
         {/* //-------end-header----// */}
 
@@ -170,15 +137,8 @@ export function CashPanel() {
           {pageInfo ? (
             <>
               <PaymentsTable
-                rows={pageInfo.items.map((item) => ({
-                  id: item.id,
-                  status: item.payment_status,
-                  amountMinor: item.amount_minor,
-                  currency: item.currency,
-                  createdAt: item.created_at,
-                  secondary: item.purpose,
-                }))}
-                secondaryLabel={t("deposits.purpose")}
+                rows={pageInfo.items}
+                kind="purpose"
                 emptyTitle={t("deposits.emptyCash")}
                 emptyDescription={t("deposits.emptyCashDescription")}
                 emptyIcon={<WalletIcon />}
@@ -199,14 +159,13 @@ export function CashPanel() {
         <SheetContent side={inlineEnd} className="overflow-y-auto">
           <SheetHeader>
             <SheetTitle>{t("deposits.cashDetails")}</SheetTitle>
-            <SheetDescription>{selectedId}</SheetDescription>
+            <SheetDescription>{selected?.user_name?.trim() || t("deposits.unknownCustomer")}</SheetDescription>
           </SheetHeader>
           <div className="flex flex-col gap-4 px-4 pb-4">
             {detailPending ? <Skeleton className="h-40 w-full" /> : null}
             {detail ? (
-              <CashDetails
+              <PaymentDetails
                 payment={detail}
-                formatDateTime={formatDateTime}
                 onApprove={() => setReviewMode("approve")}
                 onReject={() => setReviewMode("reject")}
               />
@@ -235,74 +194,6 @@ export function CashPanel() {
   );
 }
 
-function CashDetails({
-  payment,
-  formatDateTime,
-  onApprove,
-  onReject,
-}: {
-  payment: AdminCashPaymentResponse | AdminDepositResponse;
-  formatDateTime: (value: string) => string;
-  onApprove: () => void;
-  onReject: () => void;
-}) {
-  const { t, formatCurrency } = useI18n();
-  const dash = t("deposits.notAvailable");
-  const canReview = payment.payment_status === "pending_approval";
-  const orderId = "order_id" in payment ? payment.order_id : null;
-  const paymentReference = "payment_reference" in payment ? payment.payment_reference : null;
-
-  return (
-    <div className="flex flex-col gap-4">
-      <Badge variant="secondary" className="w-fit font-normal">
-        {payment.payment_status}
-      </Badge>
-      {canReview ? (
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" onClick={onApprove}>
-            {t("deposits.approve")}
-          </Button>
-          <Button variant="outline" size="sm" onClick={onReject}>
-            {t("deposits.reject")}
-          </Button>
-        </div>
-      ) : null}
-      <Separator />
-      <div className="flex flex-col gap-3">
-        <p className="font-medium text-sm">{t("deposits.fields")}</p>
-        {[
-          { label: t("deposits.id"), value: payment.id, dir: "ltr" as const },
-          { label: t("deposits.purpose"), value: payment.purpose },
-          {
-            label: t("deposits.amount"),
-            value: formatDinarAmount(payment.amount_minor, payment.currency, formatCurrency),
-            dir: "ltr" as const,
-          },
-          { label: t("deposits.paymentStatus"), value: payment.payment_status },
-          { label: t("deposits.fulfillmentStatus"), value: payment.fulfillment_status },
-          { label: t("deposits.userId"), value: payment.user_id, dir: "ltr" as const },
-          { label: t("deposits.orderId"), value: orderId ?? dash, dir: "ltr" as const },
-          { label: t("deposits.paymentReference"), value: paymentReference ?? dash, dir: "ltr" as const },
-          {
-            label: t("deposits.created"),
-            value: payment.created_at ? formatDateTime(payment.created_at) : dash,
-            dir: "ltr" as const,
-          },
-          { label: t("deposits.receiptReference"), value: payment.receipt_reference ?? dash, dir: "ltr" as const },
-          { label: t("deposits.reviewNote"), value: payment.review_note ?? dash },
-        ].map((row) => (
-          <div key={row.label} className="flex flex-col gap-1">
-            <p className="text-muted-foreground text-sm">{row.label}</p>
-            <p className="break-all font-medium text-sm" dir={row.dir}>
-              {row.value}
-            </p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 function CashReviewActions({
   payment,
   mode,
@@ -318,13 +209,13 @@ function CashReviewActions({
 
   //--------cash-review----//
   const approveMutation = useMutation({
-    mutationFn: (note: string) =>
+    mutationFn: (note: string): Promise<AdminPaymentBase> =>
       isDeposit
         ? adminPaymentsApi.approveDeposit(payment.id, note ? { note } : {})
         : adminPaymentsApi.approveCashOrder(payment.id, note ? { note } : {}),
   });
   const rejectMutation = useMutation({
-    mutationFn: (reason: string) =>
+    mutationFn: (reason: string): Promise<AdminPaymentBase> =>
       isDeposit
         ? adminPaymentsApi.rejectDeposit(payment.id, { reason })
         : adminPaymentsApi.rejectCashOrder(payment.id, { reason }),

@@ -115,7 +115,7 @@ export interface MyProfile extends RegisteredUser {
   permissions: string[];
 }
 
-/** PATCH /api/v1/users/me — EmployeeUpdate */
+/** PATCH /api/v1/admin/users/me — EmployeeUpdate */
 export interface UpdateMyProfileRequest {
   username?: string | null;
   image?: string | null;
@@ -126,7 +126,7 @@ export interface UpdateMyProfileRequest {
   employee_id?: string | null;
 }
 
-/** PATCH /api/v1/users/me response — UserResponse */
+/** PATCH /api/v1/admin/users/me response — UserResponse */
 export type UpdateMyProfileResponse = RegisteredUser;
 
 /** POST /api/v1/auth/reset-password. Token comes from the email link. */
