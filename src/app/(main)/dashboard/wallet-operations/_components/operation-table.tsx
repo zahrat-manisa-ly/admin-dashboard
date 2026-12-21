@@ -4,11 +4,13 @@ import type { ReactNode } from "react";
 
 import { EyeIcon } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { formatDinarAmount } from "@/app/(main)/dashboard/_components/format-amount";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useI18n } from "@/i18n/language-provider";
+
+import { OperationStatusBadge } from "./operation-status";
 
 export interface OperationTableRow {
   id: string;
@@ -34,7 +36,7 @@ export function OperationTable({
   secondaryLabel?: string;
   onView: (id: string) => void;
 }) {
-  const { t, formatDateTime } = useI18n();
+  const { t, formatCurrency, formatDateTime } = useI18n();
 
   if (rows.length === 0) {
     return (
@@ -71,19 +73,15 @@ export function OperationTable({
               </div>
             </TableCell>
             <TableCell>
-              <Badge variant="secondary" className="font-normal">
-                {row.status}
-              </Badge>
+              <OperationStatusBadge status={row.status} />
             </TableCell>
             <TableCell>
-              <span dir="ltr">
-                {row.amountMinor} {row.currencyCode}
+              <span className="whitespace-nowrap tabular-nums">
+                {formatDinarAmount(row.amountMinor, row.currencyCode, formatCurrency)}
               </span>
             </TableCell>
             <TableCell>
-              <span className="text-muted-foreground text-sm" dir="ltr">
-                {formatDateTime(row.createdAt)}
-              </span>
+              <span className="whitespace-nowrap text-muted-foreground text-sm">{formatDateTime(row.createdAt)}</span>
             </TableCell>
             <TableCell className="text-end">
               <Button variant="outline" size="sm" onClick={() => onView(row.id)}>

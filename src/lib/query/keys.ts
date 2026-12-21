@@ -90,8 +90,40 @@ export const walletOperationKeys = {
       ["admin-wallet-operations", "transfers", page, pageSize, status] as const,
   },
   transfer: (transferId: string | null) => ["admin-wallet-operations", "transfer", transferId] as const,
+  withdrawalEvidence: (withdrawalId: string | null) =>
+    ["admin-wallet-operations", "withdrawal-evidence", withdrawalId] as const,
 };
 //-------end-wallet-operation-keys----//
+
+//--------wallet-reward-keys----//
+export const walletRewardKeys = {
+  all: ["admin-wallet-rewards"] as const,
+  rules: ["admin-wallet-rewards", "rules"] as const,
+};
+//-------end-wallet-reward-keys----//
+
+//--------admin-payment-keys----//
+export const adminPaymentKeys = {
+  all: ["admin-payments"] as const,
+  deposits: {
+    all: ["admin-payments", "deposits"] as const,
+    list: (page: number, pageSize: number, method: string, status: string) =>
+      ["admin-payments", "deposits", page, pageSize, method, status] as const,
+  },
+  deposit: (depositId: string | null) => ["admin-payments", "deposit", depositId] as const,
+  cash: {
+    all: ["admin-payments", "cash"] as const,
+    list: (page: number, pageSize: number, purpose: string, status: string) =>
+      ["admin-payments", "cash", page, pageSize, purpose, status] as const,
+  },
+  cashOrder: (paymentId: string | null) => ["admin-payments", "cash-order", paymentId] as const,
+  reconciliations: {
+    all: ["admin-payments", "tlync-reconciliation"] as const,
+    list: (page: number, pageSize: number) => ["admin-payments", "tlync-reconciliation", page, pageSize] as const,
+  },
+  reconciliation: (recId: string | null) => ["admin-payments", "tlync-reconciliation-report", recId] as const,
+};
+//-------end-admin-payment-keys----//
 
 //--------terms-keys----//
 export const termsKeys = {

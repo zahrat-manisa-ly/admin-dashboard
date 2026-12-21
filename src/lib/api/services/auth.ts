@@ -22,11 +22,13 @@ import type {
 
 /** Real FastAPI auth. Use with NEXT_PUBLIC_API_MODE=python and NEXT_PUBLIC_API_URL set to the API origin. */
 export const authApi = {
+  //--------admin-login----//
   async login(input: LoginRequest): Promise<LoginResult> {
     const { data } = await apiClient.post<LoginResult>(endpoints.authV1.login, input);
     if ("access_token" in data) setAccessToken(data.access_token);
     return data;
   },
+  //-------end-admin-login----//
   //--------login-terms----//
   async getCurrentTerms(signal?: AbortSignal): Promise<TermsDocument> {
     return (await apiClient.get<TermsDocument>(endpoints.terms.current, { signal })).data;

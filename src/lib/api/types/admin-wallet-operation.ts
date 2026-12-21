@@ -3,10 +3,26 @@ import type { Page } from "@/lib/api/types/users";
 /** Contracts for the Admin wallet operation tag: /api/v1/admin/wallet. */
 
 //--------withdrawals----//
+export type WithdrawalStatus =
+  | "draft"
+  | "pending"
+  | "needs_confirmation"
+  | "requested"
+  | "approved"
+  | "payout_started"
+  | "unknown"
+  | "settled"
+  | "failed"
+  | "rejected"
+  | "expired";
+
 export interface ListAdminWithdrawalsParams {
   page?: number;
   size?: number;
-  status?: string | null;
+  status?: WithdrawalStatus | string | null;
+  account_number?: string | null;
+  iban_number?: string | null;
+  user_name?: string | null;
 }
 
 export type BankAccountType = "individual" | "merchant" | "student";
@@ -23,7 +39,7 @@ export interface BankAccountDetails {
 /** Item inside GET /api/v1/admin/wallet/withdrawals */
 export interface AdminWithdrawalResponse {
   id: string;
-  status: string;
+  status: WithdrawalStatus | string;
   pending_action: string | null;
   currency_code: string;
   amount_minor: string;

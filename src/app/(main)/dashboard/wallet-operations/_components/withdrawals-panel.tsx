@@ -1,16 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BanknoteIcon, FilterIcon } from "lucide-react";
+import { BanknoteIcon } from "lucide-react";
 
 import { AccessError } from "@/app/(main)/dashboard/_components/access/access-feedback";
+import { formatDinarAmount } from "@/app/(main)/dashboard/_components/format-amount";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Field, FieldLabel } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,8 +23,10 @@ import { walletOperationKeys } from "@/lib/query/keys";
 
 import { DetailFields } from "./detail-fields";
 import { OperationPagination } from "./operation-pagination";
+import { OperationStatusBadge, useStatusLabel } from "./operation-status";
 import { OperationTable } from "./operation-table";
 import { WithdrawalActionDialog } from "./withdrawal-action-dialog";
+import { emptyWithdrawalFilters, WithdrawalFilters, type WithdrawalFilterValues } from "./withdrawal-filters";
 
 const pageSize = 10;
 
@@ -33,16 +34,33 @@ export function WithdrawalsPanel() {
   const { t, formatNumber, formatDateTime, inlineEnd } = useI18n();
   const queryClient = useQueryClient();
   const [page, setPage] = useState(1);
-  const [statusDraft, setStatusDraft] = useState("");
-  const [status, setStatus] = useState("");
+  const [filters, setFilters] = useState<WithdrawalFilterValues>(emptyWithdrawalFilters);
+  const { status, accountNumber, iban, userName } = filters;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [actionOpen, setActionOpen] = useState(false);
 
+  //--------filters----//
+  const updateFilters = useCallback((patch: Partial<WithdrawalFilterValues>) => {
+    setFilters((current) => ({ ...current, ...patch }));
+    setPage(1);
+  }, []);
+  //-------end-filters----//
+
   //--------list----//
   const listQuery = useQuery({
-    queryKey: walletOperationKeys.withdrawals.list(page, pageSize, status),
+    queryKey: [...walletOperationKeys.withdrawals.list(page, pageSize, status), accountNumber, iban, userName] as const,
     queryFn: ({ signal }) =>
-      adminWalletOperationApi.listWithdrawals({ page, size: pageSize, status: status || null }, signal),
+      adminWalletOperationApi.listWithdrawals(
+        {
+          page,
+          size: pageSize,
+          status: status || null,
+          account_number: accountNumber || null,
+          iban_number: iban || null,
+          user_name: userName || null,
+        },
+        signal,
+      ),
     placeholderData: keepPreviousData,
   });
   //-------end-list----//
@@ -85,57 +103,19 @@ export function WithdrawalsPanel() {
     <>
       <Card className="gap-0 py-0">
         {/* //--------header----// */}
-        <CardHeader className="border-b pt-(--card-spacing)">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-            <div className="flex flex-col gap-1">
-              <CardTitle className="flex items-center gap-2">
-                {t("wallet-operations.withdrawals")}
-                {total > 0 ? (
-                  <Badge variant="secondary" className="bg-primary/10 font-normal text-primary">
-                    {t("wallet-operations.totalCount", { count: formatNumber(total) })}
-                  </Badge>
-                ) : null}
-              </CardTitle>
-              <CardDescription>{t("wallet-operations.summary")}</CardDescription>
-            </div>
-            <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-end lg:w-auto">
-              <Field className="min-w-0 flex-1 gap-1.5 lg:w-56">
-                <FieldLabel htmlFor="withdrawal-status-filter">{t("wallet-operations.statusFilter")}</FieldLabel>
-                <Input
-                  id="withdrawal-status-filter"
-                  value={statusDraft}
-                  placeholder={t("wallet-operations.statusPlaceholder")}
-                  onChange={(event) => setStatusDraft(event.target.value)}
-                />
-              </Field>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    setPage(1);
-                    setStatus(statusDraft.trim());
-                  }}
-                >
-                  <FilterIcon data-icon="inline-start" />
-                  {t("wallet-operations.applyFilter")}
-                </Button>
-                {status ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setStatusDraft("");
-                      setStatus("");
-                      setPage(1);
-                    }}
-                  >
-                    {t("wallet-operations.clearFilter")}
-                  </Button>
-                ) : null}
-              </div>
-            </div>
+        <CardHeader className="flex flex-col gap-4 border-b py-4!">
+          <div className="flex flex-col gap-1">
+            <CardTitle className="flex items-center gap-2">
+              {t("wallet-operations.withdrawals")}
+              {total > 0 ? (
+                <Badge variant="secondary" className="bg-primary/10 font-normal text-primary">
+                  {t("wallet-operations.totalCount", { count: formatNumber(total) })}
+                </Badge>
+              ) : null}
+            </CardTitle>
+            <CardDescription>{t("wallet-operations.summary")}</CardDescription>
           </div>
+          <WithdrawalFilters filters={filters} onChange={updateFilters} />
         </CardHeader>
         {/* //-------end-header----// */}
 
@@ -226,38 +206,37 @@ function WithdrawalDetails({
   onOpenActions: () => void;
   onViewEvidence: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, formatCurrency } = useI18n();
+  const statusLabel = useStatusLabel();
   const dash = t("wallet-operations.notAvailable");
 
   const overviewRows = [
     { label: t("wallet-operations.id"), value: withdrawal.id, dir: "ltr" as const },
-    { label: t("wallet-operations.status"), value: withdrawal.status },
+    { label: t("wallet-operations.status"), value: statusLabel(withdrawal.status) },
     {
       label: t("wallet-operations.pendingAction"),
       value: withdrawal.pending_action ?? dash,
     },
     {
       label: t("wallet-operations.amount"),
-      value: `${withdrawal.amount_minor} ${withdrawal.currency_code}`,
-      dir: "ltr" as const,
+      value: formatDinarAmount(withdrawal.amount_minor, withdrawal.currency_code, formatCurrency),
     },
     {
       label: t("wallet-operations.fee"),
-      value: withdrawal.fee_minor ? `${withdrawal.fee_minor} ${withdrawal.currency_code}` : dash,
-      dir: "ltr" as const,
+      value: withdrawal.fee_minor
+        ? formatDinarAmount(withdrawal.fee_minor, withdrawal.currency_code, formatCurrency)
+        : dash,
     },
     {
       label: t("wallet-operations.totalDeduction"),
       value: withdrawal.total_deduction_minor
-        ? `${withdrawal.total_deduction_minor} ${withdrawal.currency_code}`
+        ? formatDinarAmount(withdrawal.total_deduction_minor, withdrawal.currency_code, formatCurrency)
         : dash,
-      dir: "ltr" as const,
     },
-    { label: t("wallet-operations.created"), value: formatDateTime(withdrawal.created_at), dir: "ltr" as const },
+    { label: t("wallet-operations.created"), value: formatDateTime(withdrawal.created_at) },
     {
       label: t("wallet-operations.expiresAt"),
       value: withdrawal.expires_at ? formatDateTime(withdrawal.expires_at) : dash,
-      dir: "ltr" as const,
     },
     {
       label: t("wallet-operations.payoutReference"),
@@ -279,9 +258,9 @@ function WithdrawalDetails({
 
   return (
     <div className="flex flex-col gap-4">
-      <Badge variant="secondary" className="w-fit font-normal">
-        {withdrawal.status}
-      </Badge>
+      <div>
+        <OperationStatusBadge status={withdrawal.status} />
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" onClick={onOpenActions}>
           {t("wallet-operations.actions")}

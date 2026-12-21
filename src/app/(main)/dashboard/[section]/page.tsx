@@ -3,10 +3,6 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
 const sections = {
-  reconciliation: {
-    title: "Reconciliation",
-    description: "Review and match financial records in one place.",
-  },
   promotions: {
     title: "Promotions",
     description: "Create and manage travel offers and promotional rules.",
