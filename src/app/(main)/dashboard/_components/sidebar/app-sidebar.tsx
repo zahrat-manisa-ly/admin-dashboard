@@ -45,6 +45,7 @@ const translatedNavItems: Record<string, string> = {
   "/dashboard/refunds": "navigation.refunds",
   "/dashboard/users": "navigation.users",
   "/dashboard/roles-permissions": "navigation.rolesPermissions",
+  "/dashboard/banners": "navigation.banners",
 };
 
 const translatedGroups: Record<string, string> = {
@@ -53,6 +54,7 @@ const translatedGroups: Record<string, string> = {
   Customers: "navigation.customers",
   Finance: "navigation.finance",
   "User Management": "navigation.userManagement",
+  Marketing: "navigation.marketing",
 };
 
 const translatedParents: Record<string, string> = {

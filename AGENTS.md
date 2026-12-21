@@ -113,6 +113,23 @@ Use one short lowercase name. Separate words with a hyphen. The end comment pref
 - Avoid unnecessary dependencies.
 - Keep changes focused and do not refactor unrelated files.
 
+## Open API notes
+
+Pending questions and known limits of the backend API. Remove an item once it is resolved.
+
+### Banners (`/dashboard/banners`, `GET /api/v1/banners`, `/api/v1/admin/banners`)
+
+- **Backend bug (open):** banner images do not load. Signed URLs use the global host `<bucket>.s3.amazonaws.com` but are signed for `eu-north-1`, so S3 answers 400 `AuthorizationQueryParametersError` ("the region eu-north-1 is wrong; expecting us-east-1"). The backend must sign against the regional endpoint `<bucket>.s3.eu-north-1.amazonaws.com` (in boto3, create the client with `region_name="eu-north-1"` and `endpoint_url="https://s3.eu-north-1.amazonaws.com"`).
+- `expires_in` is currently 120 seconds, so the admin screen refetches the list about every 96 seconds. A longer lifetime would cut that traffic.
+- The test data already has two banners with priority 1. Ask whether priorities must be unique.
+- Banner `url` values are signed and expire after `expires_in` seconds. Never cache a banner list, or a page that renders one, longer than `expires_in`. The admin screen refetches at 80% of the shortest `expires_in` and asks for fresh URLs once when an image fails to load.
+- For the public landing page, use a revalidate time shorter than `expires_in` (for example `fetch(url, { next: { revalidate: 1800 } })` when `expires_in` is 3600).
+- Ask the backend to serve banners from public, permanent URLs (CDN). Banners are public, and signed URLs change on every request, which defeats browser and `next/image` caching.
+- Confirm the priority order with the backend. The dashboard assumes a lower number shows first and does not handle two banners with the same priority.
+- Confirm file limits with the backend. The API documents none; the dashboard allows JPG, PNG, and WebP up to 5 MB (`banners/_components/banner-rules.ts`).
+- No admin list exists: the admin screen uses the public `GET /api/v1/banners`, which has no pagination. Updating a banner changes only its priority; replacing the image means deleting it and uploading a new one.
+- No permission name for banners is documented, so the sidebar item has no `permission`.
+
 ## Contributions
 
 - Use conventional commit prefixes such as `feat:`, `fix:`, `refactor:`, `docs:`, and `chore:`.

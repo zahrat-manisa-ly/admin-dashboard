@@ -7,6 +7,7 @@ import {
   CreditCard,
   Gift,
   Headset,
+  ImageIcon,
   LayoutDashboard,
   type LucideIcon,
   Mail,
@@ -207,6 +208,12 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/promotions",
         icon: Megaphone,
         permission: "coupons:read",
+      },
+      {
+        id: "banners",
+        title: "Banners",
+        url: "/dashboard/banners",
+        icon: ImageIcon,
       },
       {
         id: "notifications",

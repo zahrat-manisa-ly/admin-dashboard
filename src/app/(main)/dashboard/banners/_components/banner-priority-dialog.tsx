@@ -23,7 +23,7 @@ import type { BannerImage } from "@/lib/api/types/banners";
 import { notify } from "@/lib/notify";
 import { bannerKeys } from "@/lib/query/keys";
 
-import { parsePriority } from "./banner-priority";
+import { parsePriority } from "./banner-rules";
 
 export function BannerPriorityDialog({
   banner,

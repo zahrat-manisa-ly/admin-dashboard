@@ -24,5 +24,7 @@
   "themeMode": "Appearance",
   "themePreset": "Color preset",
   "themeModeLight": "Light",
-  "themeModeDark": "Dark"
+  "themeModeDark": "Dark",
+  "banners": "Banners",
+  "marketing": "Marketing"
 }

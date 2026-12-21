@@ -1,6 +1,7 @@
 import type { AbstractIntlMessages } from "next-intl";
 
 import type { Locale } from "./locale";
+import arBanners from "./messages/ar/banners.json";
 import arBookings from "./messages/ar/bookings.json";
 import arCancellations from "./messages/ar/cancellations.json";
 import arCommon from "./messages/ar/common.json";
@@ -20,6 +21,7 @@ import arTicketing from "./messages/ar/ticketing.json";
 import arTransactions from "./messages/ar/transactions.json";
 import arWalletOperations from "./messages/ar/wallet-operations.json";
 import arWallets from "./messages/ar/wallets.json";
+import enBanners from "./messages/en/banners.json";
 import enBookings from "./messages/en/bookings.json";
 import enCancellations from "./messages/en/cancellations.json";
 import enCommon from "./messages/en/common.json";
@@ -60,6 +62,7 @@ export const messageScopes = [
   "rewards",
   "profile",
   "notifications",
+  "banners",
 ] as const;
 
 export type MessageScope = (typeof messageScopes)[number];
@@ -85,6 +88,7 @@ export const messages: Record<Locale, AbstractIntlMessages> = {
     rewards: enRewards,
     profile: enProfile,
     notifications: enNotifications,
+    banners: enBanners,
   },
   ar: {
     common: arCommon,
@@ -106,5 +110,6 @@ export const messages: Record<Locale, AbstractIntlMessages> = {
     rewards: arRewards,
     profile: arProfile,
     notifications: arNotifications,
+    banners: arBanners,
   },
 };

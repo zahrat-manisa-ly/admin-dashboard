@@ -26,6 +26,7 @@ export const translatedPaths = new Set([
   "roles-permissions",
   "profile",
   "notifications",
+  "banners",
 ]);
 
 export function parseLocale(value: string | undefined): Locale {
