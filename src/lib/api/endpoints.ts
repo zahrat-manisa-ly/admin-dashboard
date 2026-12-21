@@ -41,6 +41,13 @@ export const endpoints = {
     read: (id: string) => `/api/v1/notifications/me/${encodeURIComponent(id)}/read`,
     readAll: "/api/v1/notifications/me/read-all",
   },
+  //--------banners----//
+  bannersV1: {
+    list: "/api/v1/banners",
+    adminList: "/api/v1/admin/banners",
+    adminDetail: (id: string) => `/api/v1/admin/banners/${encodeURIComponent(id)}`,
+  },
+  //-------end-banners----//
   //--------admin-wallet----//
   adminWalletV1: {
     customers: "/api/v1/admin/wallet/customers",
