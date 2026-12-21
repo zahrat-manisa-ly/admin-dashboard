@@ -1,5 +1,12 @@
 import type { NotificationReadFilter } from "@/lib/api/types/notifications";
 
+//--------settings-keys----//
+export const settingsKeys = {
+  all: ["platform-settings"] as const,
+  detail: ["platform-settings", "detail"] as const,
+};
+//-------end-settings-keys----//
+
 //--------banner-keys----//
 export const bannerKeys = {
   all: ["banners"] as const,

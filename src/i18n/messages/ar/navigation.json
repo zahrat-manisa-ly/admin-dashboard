@@ -25,6 +25,8 @@
   "themePreset": "نظام الألوان",
   "themeModeLight": "فاتح",
   "themeModeDark": "داكن",
-  "banners": "البانرات",
-  "marketing": "التسويق"
+  "banners": "اللافتات الإعلانية",
+  "marketing": "التسويق",
+  "settings": "الإعدادات",
+  "system": "النظام"
 }

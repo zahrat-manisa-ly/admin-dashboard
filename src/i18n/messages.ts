@@ -16,6 +16,7 @@ import arProfile from "./messages/ar/profile.json";
 import arReconciliation from "./messages/ar/reconciliation.json";
 import arRefunds from "./messages/ar/refunds.json";
 import arRewards from "./messages/ar/rewards.json";
+import arSettings from "./messages/ar/settings.json";
 import arSupport from "./messages/ar/support.json";
 import arTicketing from "./messages/ar/ticketing.json";
 import arTransactions from "./messages/ar/transactions.json";
@@ -36,6 +37,7 @@ import enProfile from "./messages/en/profile.json";
 import enReconciliation from "./messages/en/reconciliation.json";
 import enRefunds from "./messages/en/refunds.json";
 import enRewards from "./messages/en/rewards.json";
+import enSettings from "./messages/en/settings.json";
 import enSupport from "./messages/en/support.json";
 import enTicketing from "./messages/en/ticketing.json";
 import enTransactions from "./messages/en/transactions.json";
@@ -63,6 +65,7 @@ export const messageScopes = [
   "profile",
   "notifications",
   "banners",
+  "settings",
 ] as const;
 
 export type MessageScope = (typeof messageScopes)[number];
@@ -89,6 +92,7 @@ export const messages: Record<Locale, AbstractIntlMessages> = {
     profile: enProfile,
     notifications: enNotifications,
     banners: enBanners,
+    settings: enSettings,
   },
   ar: {
     common: arCommon,
@@ -111,5 +115,6 @@ export const messages: Record<Locale, AbstractIntlMessages> = {
     profile: arProfile,
     notifications: arNotifications,
     banners: arBanners,
+    settings: arSettings,
   },
 };

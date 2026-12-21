@@ -27,6 +27,7 @@ export const translatedPaths = new Set([
   "profile",
   "notifications",
   "banners",
+  "settings",
 ]);
 
 export function parseLocale(value: string | undefined): Locale {

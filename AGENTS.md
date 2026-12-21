@@ -130,6 +130,13 @@ Pending questions and known limits of the backend API. Remove an item once it is
 - No admin list exists: the admin screen uses the public `GET /api/v1/banners`, which has no pagination. Updating a banner changes only its priority; replacing the image means deleting it and uploading a new one.
 - No permission name for banners is documented, so the sidebar item has no `permission`.
 
+### Settings (`/dashboard/settings`, `/api/v1/admin/settings`)
+
+- Every field in the `PATCH` body defaults to `true` on the server. Always send the full settings object (see `settings/_components/setting-keys.ts`), or a field left out may switch a disabled feature back on. Ask the backend to make the PATCH truly partial.
+- Ask what turning each switch off does to work already in progress (for example pending withdrawals or unpaid cash orders).
+- There is no public settings endpoint, so the website and app cannot hide disabled payment methods or features yet.
+- The sidebar item uses the existing `site_settings:read` permission; confirm the permission names for reading and updating settings.
+
 ## Contributions
 
 - Use conventional commit prefixes such as `feat:`, `fix:`, `refactor:`, `docs:`, and `chore:`.

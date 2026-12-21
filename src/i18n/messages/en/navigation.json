@@ -26,5 +26,7 @@
   "themeModeLight": "Light",
   "themeModeDark": "Dark",
   "banners": "Banners",
-  "marketing": "Marketing"
+  "marketing": "Marketing",
+  "settings": "Settings",
+  "system": "System"
 }
