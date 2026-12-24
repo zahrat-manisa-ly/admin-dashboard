@@ -88,7 +88,7 @@ export function UserDatatable({
             </Avatar>
             <div className="flex min-w-0 flex-col">
               <span className="truncate font-medium">{row.original.name}</span>
-              <span className="truncate text-muted-foreground" dir="ltr">
+              <span className="max-w-full self-start truncate text-muted-foreground" dir="ltr">
                 {row.original.email || "—"}
               </span>
             </div>
@@ -167,7 +167,13 @@ export function UserDatatable({
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="h-14 border-t">
                   {headerGroup.headers.map((header) => (
-                    <TableHead key={header.id} className="text-muted-foreground first:ps-4 last:pe-4 last:text-end">
+                    <TableHead
+                      key={header.id}
+                      className={cn(
+                        "text-start text-muted-foreground first:ps-4 last:pe-4",
+                        header.column.id === "actions" && "text-end",
+                      )}
+                    >
                       {header.isPlaceholder ? null : <table.FlexRender header={header} />}
                     </TableHead>
                   ))}
@@ -230,7 +236,7 @@ export function UserDatatable({
                   disabled={currentPage <= 1}
                   aria-label={labels.previous}
                 >
-                  <ChevronLeftIcon data-icon="inline-start" />
+                  <ChevronLeftIcon data-icon="inline-start" className="rtl:rotate-180" />
                   {labels.previous}
                 </Button>
               </PaginationItem>
@@ -264,7 +270,7 @@ export function UserDatatable({
                   aria-label={labels.next}
                 >
                   {labels.next}
-                  <ChevronRightIcon data-icon="inline-end" />
+                  <ChevronRightIcon data-icon="inline-end" className="rtl:rotate-180" />
                 </Button>
               </PaginationItem>
             </PaginationContent>

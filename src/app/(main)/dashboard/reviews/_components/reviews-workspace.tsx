@@ -119,7 +119,7 @@ export function ReviewsWorkspace() {
           {listQuery.isPending ? (
             <div className="flex flex-col gap-4 p-4">
               {[0, 1, 2].map((item) => (
-                <Skeleton key={item} className="h-20 w-full" />
+                <Skeleton key={item} className="h-16 w-full" />
               ))}
             </div>
           ) : null}

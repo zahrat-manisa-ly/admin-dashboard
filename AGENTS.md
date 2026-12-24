@@ -142,7 +142,7 @@ Pending questions and known limits of the backend API. Remove an item once it is
 
 ### Reviews (`/dashboard/reviews`, `/api/v1/admin/reviews`)
 
-- Reviews return only `user_id` and `reviewed_by`. The backend will add the names later; the screen already reads `user_name` and `reviewed_by_name` from the review and shows `-` until they arrive. Confirm these field names, and do not load names from the users endpoints.
+- Reviews return only `user_id` and `reviewed_by`. The backend will add the names later; the screen already reads `user_name` and `reviewed_by_name` from the review. Until they arrive, the review row shows the word "Customer" and the details show `-`. Confirm these field names, and do not load names from the users endpoints.
 - Ask whether a new review is visible or hidden by default.
 - The list filters only by `visible`. There is no search, score filter, sorting, or average score.
 - No permission name for reviews is documented, so the sidebar item has no `permission`.
