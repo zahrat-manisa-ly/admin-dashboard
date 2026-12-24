@@ -22,47 +22,10 @@ import {
   type NavMainLinkItem,
   sidebarItems,
 } from "@/navigation/sidebar/sidebar-items";
+import { translatedGroups, translatedNavItems, translatedParents } from "@/navigation/sidebar/sidebar-translations";
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
 import { NavMain } from "./nav-main";
-
-//--------translations----//
-const translatedNavItems: Record<string, string> = {
-  "/dashboard/default": "navigation.overview",
-  "/dashboard/finance": "navigation.finance",
-  "/dashboard/bookings": "navigation.bookings",
-  "/dashboard/flights": "navigation.flights",
-  "/dashboard/ticketing": "navigation.ticketing",
-  "/dashboard/cancellations": "navigation.cancellations",
-  "/dashboard/customers": "navigation.customers",
-  "/dashboard/support": "navigation.support",
-  "/dashboard/transactions": "navigation.transactions",
-  "/dashboard/wallets": "navigation.wallets",
-  "/dashboard/wallet-operations": "navigation.walletOperations",
-  "/dashboard/rewards": "navigation.rewards",
-  "/dashboard/deposits": "navigation.deposits",
-  "/dashboard/reconciliation": "navigation.reconciliation",
-  "/dashboard/refunds": "navigation.refunds",
-  "/dashboard/users": "navigation.users",
-  "/dashboard/roles-permissions": "navigation.rolesPermissions",
-  "/dashboard/banners": "navigation.banners",
-  "/dashboard/settings": "navigation.settings",
-};
-
-const translatedGroups: Record<string, string> = {
-  Dashboard: "navigation.dashboard",
-  Operations: "navigation.operations",
-  Customers: "navigation.customers",
-  Finance: "navigation.finance",
-  "User Management": "navigation.userManagement",
-  Marketing: "navigation.marketing",
-  System: "navigation.system",
-};
-
-const translatedParents: Record<string, string> = {
-  dashboard: "navigation.dashboard",
-};
-//-------end-translations----//
 
 function isNavLink(item: NavMainItem): item is NavMainLinkItem {
   return "url" in item;

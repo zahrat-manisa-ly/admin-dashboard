@@ -19,15 +19,16 @@ import { BannerCard } from "./banner-card";
 import { BannerUploadDialog } from "./banner-upload-dialog";
 
 //--------signed-url-refresh----//
-// Banner URLs are signed and expire after `expires_in` seconds. Refresh the list before the earliest one expires.
-const fallbackRefreshMs = 5 * 60 * 1000;
+// Banner URLs are permanent when `expires_in` is null. If any URL is signed, refresh the list before the earliest one expires.
+const defaultStaleMs = 5 * 60 * 1000;
 const minimumRefreshMs = 30 * 1000;
 
-function refreshInterval(banners: BannerImage[] | undefined) {
-  if (!banners?.length) return fallbackRefreshMs;
-  const earliest = Math.min(...banners.map((banner) => banner.expires_in));
-  if (!Number.isFinite(earliest) || earliest <= 0) return fallbackRefreshMs;
-  return Math.max(minimumRefreshMs, earliest * 1000 * 0.8);
+function refreshInterval(banners: BannerImage[] | undefined): number | false {
+  const lifetimes = (banners ?? []).flatMap((banner) =>
+    typeof banner.expires_in === "number" && banner.expires_in > 0 ? [banner.expires_in] : [],
+  );
+  if (!lifetimes.length) return false;
+  return Math.max(minimumRefreshMs, Math.min(...lifetimes) * 1000 * 0.8);
 }
 //-------end-signed-url-refresh----//
 
@@ -40,7 +41,7 @@ export function BannersWorkspace() {
     queryKey: bannerKeys.list,
     queryFn: ({ signal }) => bannersApi.list(signal),
     select: (banners) => [...banners].sort((a, b) => a.priority - b.priority),
-    staleTime: (query) => refreshInterval(query.state.data),
+    staleTime: (query) => refreshInterval(query.state.data) || defaultStaleMs,
     refetchInterval: (query) => refreshInterval(query.state.data),
   });
   //-------end-list----//

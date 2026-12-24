@@ -19,3 +19,30 @@ export function isAcceptedImage(file: File) {
   return (acceptedImageTypes as readonly string[]).includes(file.type);
 }
 //-------end-file-rules----//
+
+//--------aspect-rules----//
+// Banners render in a 16:9 frame. Allow 1% drift so common sizes such as 1366×768 still pass.
+const requiredRatio = 16 / 9;
+const ratioTolerance = 0.01;
+
+export interface ImageSize {
+  width: number;
+  height: number;
+}
+
+/** Reads the decoded width and height of an image file, or null when the browser cannot decode it. */
+export async function readImageSize(file: File): Promise<ImageSize | null> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const size = { width: bitmap.width, height: bitmap.height };
+    bitmap.close();
+    return size.width > 0 && size.height > 0 ? size : null;
+  } catch {
+    return null;
+  }
+}
+
+export function isBannerRatio({ width, height }: ImageSize) {
+  return Math.abs(width / height / requiredRatio - 1) <= ratioTolerance;
+}
+//-------end-aspect-rules----//

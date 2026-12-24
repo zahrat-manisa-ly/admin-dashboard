@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImageUpIcon, XIcon } from "lucide-react";
@@ -23,7 +23,14 @@ import { bannersApi } from "@/lib/api/services/banners";
 import { notify } from "@/lib/notify";
 import { bannerKeys } from "@/lib/query/keys";
 
-import { acceptedImageTypes, isAcceptedImage, maxImageBytes, parsePriority } from "./banner-rules";
+import {
+  acceptedImageTypes,
+  isAcceptedImage,
+  isBannerRatio,
+  maxImageBytes,
+  parsePriority,
+  readImageSize,
+} from "./banner-rules";
 
 export function BannerUploadDialog({
   open,
@@ -43,12 +50,16 @@ export function BannerUploadDialog({
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [priorityDraft, setPriorityDraft] = useState(String(defaultPriority));
   const [submitted, setSubmitted] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const pickToken = useRef(0);
   const priority = parsePriority(priorityDraft);
   const maxMb = formatNumber(maxImageBytes / 1024 / 1024);
 
   //--------reset----//
   useEffect(() => {
     if (open) {
+      pickToken.current += 1;
+      setChecking(false);
       setFile(null);
       setFileError(null);
       setPriorityDraft(String(defaultPriority));
@@ -81,26 +92,41 @@ export function BannerUploadDialog({
   });
   //-------end-create----//
 
-  function pickFile(next: File | null) {
-    if (!next) {
-      setFile(null);
-      return;
-    }
+  //--------pick-file----//
+  async function pickFile(next: File | null) {
+    const token = ++pickToken.current;
+    setChecking(false);
+    setFile(null);
+    if (!next) return;
     if (!isAcceptedImage(next)) {
-      setFile(null);
       setFileError(t("banners.fileTypeInvalid"));
       return;
     }
     if (next.size > maxImageBytes) {
-      setFile(null);
       setFileError(t("banners.fileTooLarge", { size: maxMb }));
       return;
     }
     setFileError(null);
+    setChecking(true);
+    const size = await readImageSize(next);
+    // Ignore the result if another file was picked or the dialog was reset meanwhile.
+    if (token !== pickToken.current) return;
+    setChecking(false);
+    if (!size) {
+      setFileError(t("banners.fileUnreadable"));
+      return;
+    }
+    if (!isBannerRatio(size)) {
+      setFileError(
+        t("banners.fileRatioInvalid", { width: formatNumber(size.width), height: formatNumber(size.height) }),
+      );
+      return;
+    }
     setFile(next);
   }
+  //-------end-pick-file----//
 
-  const missingFile = submitted && !file && !fileError;
+  const missingFile = submitted && !file && !fileError && !checking;
 
   return (
     <Dialog open={open} onOpenChange={(next) => !createMutation.isPending && onOpenChange(next)}>
@@ -110,7 +136,7 @@ export function BannerUploadDialog({
           onSubmit={(event) => {
             event.preventDefault();
             setSubmitted(true);
-            if (!file || priority === null) return;
+            if (checking || !file || priority === null) return;
             createMutation.mutate({ file, priority });
           }}
         >
@@ -133,7 +159,7 @@ export function BannerUploadDialog({
                     size="icon-sm"
                     className="absolute end-2 top-2"
                     aria-label={t("banners.removeImage")}
-                    onClick={() => pickFile(null)}
+                    onClick={() => void pickFile(null)}
                   >
                     <XIcon />
                   </Button>
@@ -143,9 +169,18 @@ export function BannerUploadDialog({
                   htmlFor={fileInputId}
                   className="flex aspect-[16/9] cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-muted/40 text-center text-muted-foreground text-sm transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:bg-muted"
                 >
-                  <ImageUpIcon className="size-6" />
-                  <span className="font-medium text-foreground">{t("banners.chooseImage")}</span>
-                  <span className="text-xs">{t("banners.imageRules", { size: maxMb })}</span>
+                  {checking ? (
+                    <>
+                      <Spinner className="size-6" />
+                      <span className="font-medium text-foreground">{t("banners.checkingImage")}</span>
+                    </>
+                  ) : (
+                    <>
+                      <ImageUpIcon className="size-6" />
+                      <span className="font-medium text-foreground">{t("banners.chooseImage")}</span>
+                      <span className="text-xs">{t("banners.imageRules", { size: maxMb })}</span>
+                    </>
+                  )}
                 </label>
               )}
               <Input
@@ -155,7 +190,7 @@ export function BannerUploadDialog({
                 className="sr-only"
                 aria-invalid={Boolean(fileError) || missingFile}
                 onChange={(event) => {
-                  pickFile(event.target.files?.[0] ?? null);
+                  void pickFile(event.target.files?.[0] ?? null);
                   event.target.value = "";
                 }}
               />
@@ -195,7 +230,7 @@ export function BannerUploadDialog({
             >
               {t("banners.cancel")}
             </Button>
-            <Button type="submit" disabled={createMutation.isPending}>
+            <Button type="submit" disabled={createMutation.isPending || checking}>
               {createMutation.isPending ? <Spinner data-icon="inline-start" /> : null}
               {t("banners.upload")}
             </Button>

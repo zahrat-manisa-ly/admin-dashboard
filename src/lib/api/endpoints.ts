@@ -53,6 +53,37 @@ export const endpoints = {
     adminDetail: (id: string) => `/api/v1/admin/banners/${encodeURIComponent(id)}`,
   },
   //-------end-banners----//
+  //--------reviews----//
+  reviewsV1: {
+    adminList: "/api/v1/admin/reviews",
+    adminDetail: (id: string) => `/api/v1/admin/reviews/${encodeURIComponent(id)}`,
+    adminVisibility: (id: string) => `/api/v1/admin/reviews/${encodeURIComponent(id)}/visibility`,
+  },
+  //-------end-reviews----//
+  //--------kyc----//
+  kycV1: {
+    adminList: "/api/v1/admin/kyc/reviews",
+    adminDocument: (id: string, document: string) =>
+      `/api/v1/admin/kyc/reviews/${encodeURIComponent(id)}/documents/${encodeURIComponent(document)}`,
+    adminDecision: (id: string) => `/api/v1/admin/kyc/reviews/${encodeURIComponent(id)}/decision`,
+  },
+  //-------end-kyc----//
+  //--------posts----//
+  postsV1: {
+    list: "/api/v1/posts",
+    detail: (id: string) => `/api/v1/posts/${encodeURIComponent(id)}`,
+    adminList: "/api/v1/admin/posts",
+    adminDetail: (id: string) => `/api/v1/admin/posts/${encodeURIComponent(id)}`,
+  },
+  //-------end-posts----//
+  //--------promotions----//
+  promotionsV1: {
+    adminList: "/api/v1/admin/promotions",
+    adminDetail: (id: string) => `/api/v1/admin/promotions/${encodeURIComponent(id)}`,
+    adminGroups: "/api/v1/admin/promotion-groups",
+    adminGroup: (id: string) => `/api/v1/admin/promotion-groups/${encodeURIComponent(id)}`,
+  },
+  //-------end-promotions----//
   //--------admin-wallet----//
   adminWalletV1: {
     customers: "/api/v1/admin/wallet/customers",
@@ -73,6 +104,8 @@ export const endpoints = {
     deposit: (depositId: string) => `/api/v1/admin/wallet/deposits/${encodeURIComponent(depositId)}`,
     depositApprove: (depositId: string) => `/api/v1/admin/wallet/deposits/${encodeURIComponent(depositId)}/approve`,
     depositReject: (depositId: string) => `/api/v1/admin/wallet/deposits/${encodeURIComponent(depositId)}/reject`,
+    fees: "/api/v1/admin/wallet/fees",
+    fee: (service: string) => `/api/v1/admin/wallet/fees/${encodeURIComponent(service)}`,
     rewardRules: "/api/v1/admin/wallet/reward-rules",
     rewardRule: (action: string) => `/api/v1/admin/wallet/reward-rules/${encodeURIComponent(action)}`,
   },

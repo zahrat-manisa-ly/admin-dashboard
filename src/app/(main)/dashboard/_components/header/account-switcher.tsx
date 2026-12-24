@@ -53,7 +53,8 @@ export function AccountSwitcher() {
           disabled={logout.isPending}
           onClick={() => logout.mutate(undefined, { onSuccess: () => router.replace("/login") })}
         >
-          {logout.isPending ? <Spinner data-icon="inline-start" /> : <LogOut />} Log out
+          {logout.isPending ? <Spinner data-icon="inline-start" /> : <LogOut />}
+          {t("navigation.logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

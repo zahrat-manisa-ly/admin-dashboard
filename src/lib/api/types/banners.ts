@@ -1,12 +1,12 @@
 /** Contracts for public banners and the Admin banners tag. */
 
 //--------banners----//
-/** Item inside GET /api/v1/banners. `url` is a signed link that stops working after `expires_in` seconds. */
+/** Item inside GET /api/v1/banners. `url` is permanent when `expires_in` is null; otherwise it stops working after `expires_in` seconds. */
 export interface BannerImage {
   id: string;
   priority: number;
   url: string;
-  expires_in: number;
+  expires_in: number | null;
   content_type: string;
 }
 

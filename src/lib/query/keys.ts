@@ -14,6 +14,56 @@ export const bannerKeys = {
 };
 //-------end-banner-keys----//
 
+//--------review-keys----//
+export const reviewKeys = {
+  all: ["admin-reviews"] as const,
+  lists: {
+    all: ["admin-reviews", "list"] as const,
+    list: (page: number, pageSize: number, visible: boolean | null) =>
+      ["admin-reviews", "list", page, pageSize, visible] as const,
+  },
+  detail: (reviewId: string | null) => ["admin-reviews", "detail", reviewId] as const,
+};
+//-------end-review-keys----//
+
+//--------kyc-keys----//
+export const kycKeys = {
+  all: ["admin-kyc"] as const,
+  lists: {
+    all: ["admin-kyc", "list"] as const,
+    list: (page: number, pageSize: number, status: string) => ["admin-kyc", "list", page, pageSize, status] as const,
+  },
+  document: (reviewId: string, document: string) => ["admin-kyc", "document", reviewId, document] as const,
+};
+//-------end-kyc-keys----//
+
+//--------post-keys----//
+export const postKeys = {
+  all: ["posts"] as const,
+  lists: {
+    all: ["posts", "list"] as const,
+    list: (page: number, pageSize: number) => ["posts", "list", page, pageSize] as const,
+  },
+  detail: (postId: string | null) => ["posts", "detail", postId] as const,
+};
+//-------end-post-keys----//
+
+//--------promotion-keys----//
+export const promotionKeys = {
+  all: ["admin-promotions"] as const,
+  lists: {
+    all: ["admin-promotions", "list"] as const,
+    list: (page: number, pageSize: number, kind: string | null) =>
+      ["admin-promotions", "list", page, pageSize, kind] as const,
+  },
+  detail: (promotionId: string | null) => ["admin-promotions", "detail", promotionId] as const,
+  groups: {
+    all: ["admin-promotions", "groups"] as const,
+    list: (page: number, pageSize: number) => ["admin-promotions", "groups", page, pageSize] as const,
+  },
+};
+//-------end-promotion-keys----//
+
 //--------session-keys----//
 export const sessionKeys = {
   all: ["session"] as const,
@@ -114,6 +164,13 @@ export const walletRewardKeys = {
   rules: ["admin-wallet-rewards", "rules"] as const,
 };
 //-------end-wallet-reward-keys----//
+
+//--------wallet-fee-keys----//
+export const walletFeeKeys = {
+  all: ["admin-wallet-fees"] as const,
+  list: ["admin-wallet-fees", "list"] as const,
+};
+//-------end-wallet-fee-keys----//
 
 //--------admin-payment-keys----//
 export const adminPaymentKeys = {

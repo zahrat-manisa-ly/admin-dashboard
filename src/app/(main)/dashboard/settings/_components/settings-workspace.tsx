@@ -25,6 +25,7 @@ import type { PlatformSettings } from "@/lib/api/types/settings";
 import { notify } from "@/lib/notify";
 import { settingsKeys } from "@/lib/query/keys";
 
+import { ServiceFeesCard } from "./service-fees-card";
 import { readSetting, type SettingKey, withSetting } from "./setting-keys";
 import { type SettingRow, SettingsSection } from "./settings-section";
 
@@ -175,6 +176,10 @@ export function SettingsWorkspace() {
           {/* //-------end-sections----// */}
         </>
       ) : null}
+
+      {/* //--------service-fees----// */}
+      <ServiceFeesCard />
+      {/* //-------end-service-fees----// */}
 
       {/* //--------confirm-disable----// */}
       <AlertDialog open={Boolean(confirmKey)} onOpenChange={(open) => !open && setConfirmKey(null)}>

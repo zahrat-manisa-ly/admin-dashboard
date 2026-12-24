@@ -10,11 +10,15 @@ import arDefault from "./messages/ar/default.json";
 import arDeposits from "./messages/ar/deposits.json";
 import arFinance from "./messages/ar/finance.json";
 import arFlights from "./messages/ar/flights.json";
+import arKyc from "./messages/ar/kyc.json";
 import arNavigation from "./messages/ar/navigation.json";
 import arNotifications from "./messages/ar/notifications.json";
+import arPosts from "./messages/ar/posts.json";
 import arProfile from "./messages/ar/profile.json";
+import arPromotions from "./messages/ar/promotions.json";
 import arReconciliation from "./messages/ar/reconciliation.json";
 import arRefunds from "./messages/ar/refunds.json";
+import arReviews from "./messages/ar/reviews.json";
 import arRewards from "./messages/ar/rewards.json";
 import arSettings from "./messages/ar/settings.json";
 import arSupport from "./messages/ar/support.json";
@@ -31,11 +35,15 @@ import enDefault from "./messages/en/default.json";
 import enDeposits from "./messages/en/deposits.json";
 import enFinance from "./messages/en/finance.json";
 import enFlights from "./messages/en/flights.json";
+import enKyc from "./messages/en/kyc.json";
 import enNavigation from "./messages/en/navigation.json";
 import enNotifications from "./messages/en/notifications.json";
+import enPosts from "./messages/en/posts.json";
 import enProfile from "./messages/en/profile.json";
+import enPromotions from "./messages/en/promotions.json";
 import enReconciliation from "./messages/en/reconciliation.json";
 import enRefunds from "./messages/en/refunds.json";
+import enReviews from "./messages/en/reviews.json";
 import enRewards from "./messages/en/rewards.json";
 import enSettings from "./messages/en/settings.json";
 import enSupport from "./messages/en/support.json";
@@ -66,6 +74,10 @@ export const messageScopes = [
   "notifications",
   "banners",
   "settings",
+  "reviews",
+  "posts",
+  "kyc",
+  "promotions",
 ] as const;
 
 export type MessageScope = (typeof messageScopes)[number];
@@ -93,6 +105,10 @@ export const messages: Record<Locale, AbstractIntlMessages> = {
     notifications: enNotifications,
     banners: enBanners,
     settings: enSettings,
+    reviews: enReviews,
+    posts: enPosts,
+    kyc: enKyc,
+    promotions: enPromotions,
   },
   ar: {
     common: arCommon,
@@ -116,5 +132,9 @@ export const messages: Record<Locale, AbstractIntlMessages> = {
     notifications: arNotifications,
     banners: arBanners,
     settings: arSettings,
+    reviews: arReviews,
+    posts: arPosts,
+    kyc: arKyc,
+    promotions: arPromotions,
   },
 };

@@ -78,5 +78,6 @@
   "fulfillment_pending": "Not fulfilled yet",
   "fulfillment_failed": "Fulfillment failed",
   "fulfillment_cancelled": "Fulfillment cancelled",
-  "reviewedByName": "by {name}"
+  "reviewedByName": "by {name}",
+  "close": "Close"
 }

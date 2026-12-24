@@ -28,6 +28,10 @@ export const translatedPaths = new Set([
   "notifications",
   "banners",
   "settings",
+  "reviews",
+  "posts",
+  "kyc",
+  "promotions",
 ]);
 
 export function parseLocale(value: string | undefined): Locale {

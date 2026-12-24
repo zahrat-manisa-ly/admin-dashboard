@@ -1,7 +1,5 @@
 import Link from "next/link";
 
-import { ChevronLeftIcon } from "lucide-react";
-
 import { Card, CardContent } from "@/components/ui/card";
 import MarqueeGallery from "@/components/ui/marquee-gallery";
 import { Separator } from "@/components/ui/separator";

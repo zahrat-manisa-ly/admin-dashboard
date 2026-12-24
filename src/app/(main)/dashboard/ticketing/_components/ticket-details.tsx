@@ -1,6 +1,5 @@
 "use client";
 
-import { T, V } from "@/i18n/t";
 import { cn } from "cn";
 import {
   Armchair,
@@ -8,7 +7,6 @@ import {
   Download,
   Mail,
   MoreHorizontal,
-  Plane,
   PlaneTakeoff,
   QrCode,
   Ticket as TicketIcon,
@@ -22,6 +20,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { T, V } from "@/i18n/t";
 
 import { airlineStyles, statusStyles, type Ticket } from "./ticketing-data";
 
@@ -40,7 +39,9 @@ function EmptyTicketDetails() {
         <EmptyMedia variant="icon">
           <TicketIcon />
         </EmptyMedia>
-        <EmptyTitle><T id="ticketing.selectATicket" /></EmptyTitle>
+        <EmptyTitle>
+          <T id="ticketing.selectATicket" />
+        </EmptyTitle>
         <EmptyDescription>
           <T id="ticketing.chooseATicketFromTheListToViewPassengerFlightAndPaymentDetails" />
         </EmptyDescription>
@@ -96,7 +97,9 @@ function HeroPanel({ ticket }: { ticket: Ticket }) {
         <div className="flex items-center gap-3">
           <div>
             <div className="text-2xl font-semibold tracking-tight tabular-nums">{ticket.origin.code}</div>
-            <div className="text-xs text-muted-foreground"><V scope="ticketing" text={ticket.origin.city} /></div>
+            <div className="text-xs text-muted-foreground">
+              <V scope="ticketing" text={ticket.origin.city} />
+            </div>
             <div className="mt-2 text-sm font-medium tabular-nums">{ticket.departure}</div>
           </div>
 
@@ -114,7 +117,9 @@ function HeroPanel({ ticket }: { ticket: Ticket }) {
 
           <div className="text-right">
             <div className="text-2xl font-semibold tracking-tight tabular-nums">{ticket.destination.code}</div>
-            <div className="text-xs text-muted-foreground"><V scope="ticketing" text={ticket.destination.city} /></div>
+            <div className="text-xs text-muted-foreground">
+              <V scope="ticketing" text={ticket.destination.city} />
+            </div>
             <div className="mt-2 text-sm font-medium tabular-nums">{ticket.arrival}</div>
           </div>
         </div>
@@ -127,7 +132,9 @@ function OverviewTab({ ticket }: { ticket: Ticket }) {
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <h3 className="mb-3 text-sm font-medium"><T id="ticketing.passengerInformation" /></h3>
+        <h3 className="mb-3 text-sm font-medium">
+          <T id="ticketing.passengerInformation" />
+        </h3>
         <div className="flex items-center gap-3 rounded-xl border p-3">
           <Avatar className="size-10">
             <AvatarFallback>{initials(ticket.passenger.name)}</AvatarFallback>
@@ -156,7 +163,9 @@ function OverviewTab({ ticket }: { ticket: Ticket }) {
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-xs text-muted-foreground"><V scope="ticketing" text={label} /></span>
+      <span className="text-xs text-muted-foreground">
+        <V scope="ticketing" text={label} />
+      </span>
       <span className="text-sm font-medium">{value}</span>
     </div>
   );
@@ -195,7 +204,9 @@ function PaymentTab({ ticket }: { ticket: Ticket }) {
         <InfoRow label="Payment method" value={ticket.paymentMethod} />
         <InfoRow label="Payment date" value={ticket.paymentDate} />
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground"><T id="ticketing.paymentStatus" /></span>
+          <span className="text-xs text-muted-foreground">
+            <T id="ticketing.paymentStatus" />
+          </span>
           <Badge variant="outline" className="w-fit gap-1.5 border-border bg-muted text-foreground">
             <V scope="ticketing" text={ticket.paymentStatus} />
           </Badge>
@@ -208,32 +219,46 @@ function PaymentTab({ ticket }: { ticket: Ticket }) {
         <div
           className={cn("flex items-center justify-between px-4 py-2.5 text-white", airlineStyles[ticket.airlineCode])}
         >
-          <span className="text-sm font-semibold"><V scope="ticketing" text={ticket.airline} /></span>
+          <span className="text-sm font-semibold">
+            <V scope="ticketing" text={ticket.airline} />
+          </span>
           <QrCode className="size-5" />
         </div>
         <div className="grid grid-cols-3 gap-3 p-4">
           <div>
-            <div className="text-xs text-muted-foreground"><T id="ticketing.passenger" /></div>
+            <div className="text-xs text-muted-foreground">
+              <T id="ticketing.passenger" />
+            </div>
             <div className="truncate text-sm font-medium">{ticket.passenger.name}</div>
           </div>
           <div>
-            <div className="text-xs text-muted-foreground"><T id="ticketing.pnr2" /></div>
+            <div className="text-xs text-muted-foreground">
+              <T id="ticketing.pnr2" />
+            </div>
             <div className="text-sm font-medium">{ticket.pnr}</div>
           </div>
           <div>
-            <div className="text-xs text-muted-foreground"><T id="ticketing.flight" /></div>
+            <div className="text-xs text-muted-foreground">
+              <T id="ticketing.flight" />
+            </div>
             <div className="text-sm font-medium">{ticket.flightNumber}</div>
           </div>
           <div>
-            <div className="text-xs text-muted-foreground"><T id="ticketing.date" /></div>
+            <div className="text-xs text-muted-foreground">
+              <T id="ticketing.date" />
+            </div>
             <div className="text-sm font-medium">{ticket.date}</div>
           </div>
           <div>
-            <div className="text-xs text-muted-foreground"><T id="ticketing.gate" /></div>
+            <div className="text-xs text-muted-foreground">
+              <T id="ticketing.gate" />
+            </div>
             <div className="text-sm font-medium">{ticket.gate}</div>
           </div>
           <div>
-            <div className="text-xs text-muted-foreground"><T id="ticketing.seat" /></div>
+            <div className="text-xs text-muted-foreground">
+              <T id="ticketing.seat" />
+            </div>
             <div className="text-sm font-medium">{ticket.seat}</div>
           </div>
         </div>
@@ -253,10 +278,16 @@ function HistoryTab({ ticket }: { ticket: Ticket }) {
           </div>
           <div className={cn("flex flex-col gap-0.5", index < ticket.history.length - 1 && "pb-5")}>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-medium"><V scope="ticketing" text={event.label} /></span>
-              <span className="text-xs text-muted-foreground">· <V scope="ticketing" text={event.time} /></span>
+              <span className="text-sm font-medium">
+                <V scope="ticketing" text={event.label} />
+              </span>
+              <span className="text-xs text-muted-foreground">
+                · <V scope="ticketing" text={event.time} />
+              </span>
             </div>
-            <p className="text-sm text-muted-foreground"><V scope="ticketing" text={event.description} /></p>
+            <p className="text-sm text-muted-foreground">
+              <V scope="ticketing" text={event.description} />
+            </p>
           </div>
         </div>
       ))}
@@ -280,7 +311,9 @@ export function TicketDetails({ ticket }: { ticket: Ticket | null }) {
               <Armchair className="size-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs text-muted-foreground"><T id="ticketing.seatClass" /></div>
+              <div className="text-xs text-muted-foreground">
+                <T id="ticketing.seatClass" />
+              </div>
               <div className="truncate text-sm font-medium">
                 {ticket.seat} · <V scope="ticketing" text={ticket.cabinClass} />
               </div>
@@ -291,7 +324,9 @@ export function TicketDetails({ ticket }: { ticket: Ticket | null }) {
               <User className="size-4" />
             </div>
             <div className="min-w-0">
-              <div className="text-xs text-muted-foreground"><T id="ticketing.passengers" /></div>
+              <div className="text-xs text-muted-foreground">
+                <T id="ticketing.passengers" />
+              </div>
               <div className="truncate text-sm font-medium">{ticket.passenger.paxCount}</div>
             </div>
           </div>
@@ -299,10 +334,18 @@ export function TicketDetails({ ticket }: { ticket: Ticket | null }) {
 
         <Tabs defaultValue="overview">
           <TabsList className="w-full justify-start" variant="line">
-            <TabsTrigger value="overview"><T id="ticketing.overview" /></TabsTrigger>
-            <TabsTrigger value="flight"><T id="ticketing.flight" /></TabsTrigger>
-            <TabsTrigger value="payment"><T id="ticketing.payment" /></TabsTrigger>
-            <TabsTrigger value="history"><T id="ticketing.history" /></TabsTrigger>
+            <TabsTrigger value="overview">
+              <T id="ticketing.overview" />
+            </TabsTrigger>
+            <TabsTrigger value="flight">
+              <T id="ticketing.flight" />
+            </TabsTrigger>
+            <TabsTrigger value="payment">
+              <T id="ticketing.payment" />
+            </TabsTrigger>
+            <TabsTrigger value="history">
+              <T id="ticketing.history" />
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="overview" className="mt-5">
             <OverviewTab ticket={ticket} />

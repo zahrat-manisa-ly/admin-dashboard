@@ -105,7 +105,6 @@
   "caseRoutedToTravelDesk": "Case routed to the travel desk for fare-rule review.",
   "Under review": "Under review",
   "agentVerifiedBookingDetails": "Agent verified booking details and passenger manifest.",
-  "Sent to airline": "Sent to airline",
   "voidRequestSubmittedToGds": "Void request submitted to the GDS — awaiting carrier confirmation.",
   "Booking cancelled": "Booking cancelled",
   "pnrVoidConfirmed": "PNR void confirmed; ticket status updated in ticketing.",

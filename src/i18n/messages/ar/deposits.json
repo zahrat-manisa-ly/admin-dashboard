@@ -78,5 +78,6 @@
   "fulfillment_pending": "لم يُنفَّذ بعد",
   "fulfillment_failed": "فشل التنفيذ",
   "fulfillment_cancelled": "أُلغي التنفيذ",
-  "reviewedByName": "بواسطة {name}"
+  "reviewedByName": "بواسطة {name}",
+  "close": "إغلاق"
 }

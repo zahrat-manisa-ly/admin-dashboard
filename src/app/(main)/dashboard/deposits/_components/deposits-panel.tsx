@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BanknoteIcon } from "lucide-react";
 
 import { AccessError } from "@/app/(main)/dashboard/_components/access/access-feedback";
+import { SheetCloseButton } from "@/app/(main)/dashboard/_components/sheet-close-button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -136,11 +137,12 @@ export function DepositsPanel() {
 
       {/* //--------detail-sheet----// */}
       <Sheet open={Boolean(selectedId)} onOpenChange={(open) => !open && setSelectedId(null)}>
-        <SheetContent side={inlineEnd} className="overflow-y-auto">
-          <SheetHeader>
+        <SheetContent side={inlineEnd} className="overflow-y-auto" showCloseButton={false}>
+          <SheetHeader className="pe-12">
             <SheetTitle>{t("deposits.depositDetails")}</SheetTitle>
             <SheetDescription>{detailQuery.data?.user_name?.trim() || t("deposits.unknownCustomer")}</SheetDescription>
           </SheetHeader>
+          <SheetCloseButton label={t("deposits.close")} />
           <div className="flex flex-col gap-4 px-4 pb-4">
             {detailQuery.isPending ? <Skeleton className="h-40 w-full" /> : null}
             {detailQuery.data ? (

@@ -59,7 +59,7 @@ export function BannerCard({
   //-------end-delete----//
 
   //--------image-error----//
-  // An expired signed URL fails to load. Ask for fresh URLs once; show a placeholder if the new one fails too.
+  // A broken or expired URL fails to load. Ask for fresh URLs once; show a placeholder if the new one fails too.
   function handleImageError() {
     if (!retried.current) {
       retried.current = true;
@@ -85,7 +85,7 @@ export function BannerCard({
           <img
             src={banner.url}
             alt={alt}
-            className="size-full object-cover"
+            className="absolute inset-0 size-full object-cover"
             loading="lazy"
             onLoad={() => {
               retried.current = false;

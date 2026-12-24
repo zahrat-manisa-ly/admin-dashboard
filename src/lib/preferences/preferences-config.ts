@@ -9,6 +9,9 @@
  * Layout-critical prefs (sidebar_variant / sidebar_collapsible)
  * must stay consistent during SSR → so they can’t use localStorage.
  * Others are flexible and can use any persistence.
+ *
+ * Only theme_mode is user-selectable. Every other preference uses "none", so values
+ * saved in older cookies are ignored and the defaults always apply.
  */
 
 import { fontKeys } from "@/lib/fonts/registry";
@@ -63,42 +66,42 @@ export const PREFERENCE_REGISTRY = {
   theme_preset: definePreference({
     values: THEME_PRESET_VALUES,
     defaultValue: "tangerine",
-    persistence: "client-cookie",
+    persistence: "none",
     attribute: "data-theme-preset",
   }),
 
   font: definePreference({
     values: fontKeys,
     defaultValue: "geist",
-    persistence: "client-cookie",
+    persistence: "none",
     attribute: "data-font",
   }),
 
   content_layout: definePreference({
     values: CONTENT_LAYOUT_VALUES,
     defaultValue: "centered",
-    persistence: "client-cookie",
+    persistence: "none",
     attribute: "data-content-layout",
   }),
 
   navbar_style: definePreference({
     values: NAVBAR_STYLE_VALUES,
     defaultValue: "sticky",
-    persistence: "client-cookie",
+    persistence: "none",
     attribute: "data-navbar-style",
   }),
 
   sidebar_variant: defineSSRPreference({
     values: SIDEBAR_VARIANT_VALUES,
     defaultValue: "inset",
-    persistence: "client-cookie",
+    persistence: "none",
     attribute: "data-sidebar-variant",
   }),
 
   sidebar_collapsible: defineSSRPreference({
     values: SIDEBAR_COLLAPSIBLE_VALUES,
     defaultValue: "icon",
-    persistence: "client-cookie",
+    persistence: "none",
     attribute: "data-sidebar-collapsible",
   }),
 } as const;

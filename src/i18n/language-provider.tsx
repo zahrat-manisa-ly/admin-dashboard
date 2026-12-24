@@ -16,6 +16,8 @@ import { usePathname, useRouter } from "next/navigation";
 import type { AbstractIntlMessages } from "next-intl";
 import { NextIntlClientProvider, useFormatter, useTranslations } from "next-intl";
 
+import { DirectionProvider } from "@/components/ui/direction";
+
 import { directionFor, inlineEndSide, inlineStartSide, isTranslatedPath, type Locale } from "./locale";
 import type { MessageScope } from "./messages";
 import { setLocaleCookie } from "./set-locale";
@@ -115,7 +117,12 @@ function I18nContextBridge({
     [active, direction, format, locale, setLocale, t, value],
   );
 
-  return <I18nContext.Provider value={context}>{children}</I18nContext.Provider>;
+  return (
+    <I18nContext.Provider value={context}>
+      {/* Radix menus, selects, and tabs read their direction from here, including content rendered in portals. */}
+      <DirectionProvider dir={direction}>{children}</DirectionProvider>
+    </I18nContext.Provider>
+  );
 }
 
 export function LanguageProvider({
