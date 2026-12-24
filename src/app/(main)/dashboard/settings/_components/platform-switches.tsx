@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BanknoteIcon, CreditCardIcon, GiftIcon, TriangleAlertIcon, WalletIcon } from "lucide-react";
 
 import { AccessError } from "@/app/(main)/dashboard/_components/access/access-feedback";
@@ -25,11 +25,12 @@ import type { PlatformSettings } from "@/lib/api/types/settings";
 import { notify } from "@/lib/notify";
 import { settingsKeys } from "@/lib/query/keys";
 
-import { ServiceFeesCard } from "./service-fees-card";
 import { readSetting, type SettingKey, withSetting } from "./setting-keys";
 import { type SettingRow, SettingsSection } from "./settings-section";
 
-export function SettingsWorkspace() {
+//--------platform-switches----//
+/** The on and off switches of one settings tab. */
+export function PlatformSwitches({ group }: { group: "payments" | "rewards" }) {
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const [pendingKey, setPendingKey] = useState<SettingKey | null>(null);
@@ -44,6 +45,7 @@ export function SettingsWorkspace() {
 
   //--------update-settings----//
   const updateMutation = useMutation({
+    mutationKey: settingsKeys.update,
     mutationFn: (input: { key: SettingKey; next: PlatformSettings }) => settingsApi.update(input.next),
     onMutate: ({ key }) => setPendingKey(key),
     onSuccess: (saved, { key }) => {
@@ -56,6 +58,8 @@ export function SettingsWorkspace() {
     },
     onSettled: () => setPendingKey(null),
   });
+  // Every save sends all the settings, so wait for a save that another tab started.
+  const saving = useIsMutating({ mutationKey: settingsKeys.update }) > 0;
   //-------end-update-settings----//
 
   const settings = settingsQuery.data;
@@ -113,20 +117,8 @@ export function SettingsWorkspace() {
   const noPaymentMethod = settings ? !settings.payments.tlync && !settings.payments.cash : false;
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* //--------header----// */}
-      <div className="flex flex-col gap-1">
-        <h1 className="font-semibold text-2xl tracking-tight">{t("settings.title")}</h1>
-        <p className="text-muted-foreground text-sm">{t("settings.summary")}</p>
-      </div>
-      {/* //-------end-header----// */}
-
-      {settingsQuery.isPending ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Skeleton className="h-56 w-full rounded-xl" />
-          <Skeleton className="h-56 w-full rounded-xl" />
-        </div>
-      ) : null}
+    <div className="flex flex-col gap-4">
+      {settingsQuery.isPending ? <Skeleton className="h-56 w-full rounded-xl" /> : null}
 
       {!settingsQuery.isPending && !settings ? (
         <AccessError
@@ -136,7 +128,7 @@ export function SettingsWorkspace() {
         />
       ) : null}
 
-      {settings ? (
+      {settings && group === "payments" ? (
         <>
           {/* //--------payment-warning----// */}
           {noPaymentMethod ? (
@@ -148,38 +140,42 @@ export function SettingsWorkspace() {
           ) : null}
           {/* //-------end-payment-warning----// */}
 
-          {/* //--------sections----// */}
-          <div className="grid items-start gap-4 lg:grid-cols-2">
-            <SettingsSection
-              title={t("settings.paymentsTitle")}
-              description={t("settings.paymentsDescription")}
-              rows={rows([
-                { key: "tlync", icon: CreditCardIcon },
-                { key: "cash", icon: BanknoteIcon },
-              ])}
-              pendingKey={pendingKey}
-              disabled={updateMutation.isPending}
-              onToggle={handleToggle}
-            />
-            <SettingsSection
-              title={t("settings.walletTitle")}
-              description={t("settings.walletDescription")}
-              rows={rows([
-                { key: "withdrawal", icon: WalletIcon },
-                { key: "rewards", icon: GiftIcon },
-              ])}
-              pendingKey={pendingKey}
-              disabled={updateMutation.isPending}
-              onToggle={handleToggle}
-            />
-          </div>
-          {/* //-------end-sections----// */}
+          {/* //--------payment-sections----// */}
+          <SettingsSection
+            title={t("settings.paymentsTitle")}
+            description={t("settings.paymentsDescription")}
+            rows={rows([
+              { key: "tlync", icon: CreditCardIcon },
+              { key: "cash", icon: BanknoteIcon },
+            ])}
+            pendingKey={pendingKey}
+            disabled={saving}
+            onToggle={handleToggle}
+          />
+          <SettingsSection
+            title={t("settings.walletTitle")}
+            description={t("settings.walletDescription")}
+            rows={rows([{ key: "withdrawal", icon: WalletIcon }])}
+            pendingKey={pendingKey}
+            disabled={saving}
+            onToggle={handleToggle}
+          />
+          {/* //-------end-payment-sections----// */}
         </>
       ) : null}
 
-      {/* //--------service-fees----// */}
-      <ServiceFeesCard />
-      {/* //-------end-service-fees----// */}
+      {/* //--------rewards-section----// */}
+      {settings && group === "rewards" ? (
+        <SettingsSection
+          title={t("settings.rewardsProgramTitle")}
+          description={t("settings.rewardsProgramDescription")}
+          rows={rows([{ key: "rewards", icon: GiftIcon }])}
+          pendingKey={pendingKey}
+          disabled={saving}
+          onToggle={handleToggle}
+        />
+      ) : null}
+      {/* //-------end-rewards-section----// */}
 
       {/* //--------confirm-disable----// */}
       <AlertDialog open={Boolean(confirmKey)} onOpenChange={(open) => !open && setConfirmKey(null)}>
@@ -208,3 +204,4 @@ export function SettingsWorkspace() {
     </div>
   );
 }
+//-------end-platform-switches----//

@@ -16,6 +16,12 @@ const nextConfig = {
         destination: "/dashboard/default",
         permanent: false,
       },
+      // Rewards moved into a settings tab.
+      {
+        source: "/dashboard/rewards",
+        destination: "/dashboard/settings?tab=rewards",
+        permanent: false,
+      },
     ];
   },
 };

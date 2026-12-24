@@ -15,6 +15,9 @@ export const endpoints = {
   },
   terms: {
     current: "/api/v1/terms/current",
+    adminList: "/api/v1/admin/terms",
+    adminDetail: (id: string) => `/api/v1/admin/terms/${encodeURIComponent(id)}`,
+    adminPublish: (id: string) => `/api/v1/admin/terms/${encodeURIComponent(id)}/publish`,
   },
   usersV1: {
     list: "/api/v1/admin/users",

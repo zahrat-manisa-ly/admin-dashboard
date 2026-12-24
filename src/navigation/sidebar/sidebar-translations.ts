@@ -13,7 +13,6 @@ export const translatedNavItems: Record<string, string> = {
   "/dashboard/transactions": "navigation.transactions",
   "/dashboard/wallets": "navigation.wallets",
   "/dashboard/wallet-operations": "navigation.walletOperations",
-  "/dashboard/rewards": "navigation.rewards",
   "/dashboard/deposits": "navigation.deposits",
   "/dashboard/reconciliation": "navigation.reconciliation",
   "/dashboard/refunds": "navigation.refunds",

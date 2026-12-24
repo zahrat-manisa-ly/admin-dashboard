@@ -4,6 +4,7 @@ import type { NotificationReadFilter } from "@/lib/api/types/notifications";
 export const settingsKeys = {
   all: ["platform-settings"] as const,
   detail: ["platform-settings", "detail"] as const,
+  update: ["platform-settings", "update"] as const,
 };
 //-------end-settings-keys----//
 
@@ -198,6 +199,12 @@ export const adminPaymentKeys = {
 
 //--------terms-keys----//
 export const termsKeys = {
+  all: ["terms"] as const,
   current: ["terms", "current"] as const,
+  lists: {
+    all: ["terms", "list"] as const,
+    list: (page: number, pageSize: number) => ["terms", "list", page, pageSize] as const,
+  },
+  detail: (termsId: string | null) => ["terms", "detail", termsId] as const,
 };
 //-------end-terms-keys----//

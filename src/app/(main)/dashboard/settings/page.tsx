@@ -1,15 +1,21 @@
+import { Suspense } from "react";
+
 import type { Metadata } from "next";
 
 import { SettingsWorkspace } from "./_components/settings-workspace";
 
 export const metadata: Metadata = {
   title: "Settings | Manisa Travel Admin",
-  description: "Turn payment methods and wallet features on or off for all customers.",
+  description: "Manage payment methods, service fees, terms and conditions, and rewards.",
   alternates: {
     canonical: "/dashboard/settings",
   },
 };
 
 export default function Page() {
-  return <SettingsWorkspace />;
+  return (
+    <Suspense>
+      <SettingsWorkspace />
+    </Suspense>
+  );
 }

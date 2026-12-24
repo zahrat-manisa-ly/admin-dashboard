@@ -5,7 +5,6 @@ import {
   ChartBar,
   CircleDollarSign,
   CreditCard,
-  Gift,
   Headset,
   IdCard,
   ImageIcon,
@@ -177,12 +176,6 @@ export const sidebarItems: NavGroup[] = [
         title: "Wallet operations",
         url: "/dashboard/wallet-operations",
         icon: ArrowDownUp,
-      },
-      {
-        id: "rewards",
-        title: "Rewards",
-        url: "/dashboard/rewards",
-        icon: Gift,
       },
       {
         id: "deposits",

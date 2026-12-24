@@ -130,15 +130,25 @@ Pending questions and known limits of the backend API. Remove an item once it is
 - Every field in the `PATCH` body defaults to `true` on the server. Always send the full settings object (see `settings/_components/setting-keys.ts`), or a field left out may switch a disabled feature back on. Ask the backend to make the PATCH truly partial.
 - Ask what turning each switch off does to work already in progress (for example pending withdrawals or unpaid cash orders).
 - There is no public settings endpoint, so the website and app cannot hide disabled payment methods or features yet.
+- The screen has four tabs kept in the address (`?tab=payments|fees|terms|rewards`). Rewards moved here from `/dashboard/rewards`, which now redirects, so reward rules also need `site_settings:read`.
 - The sidebar item uses the existing `site_settings:read` permission; confirm the permission names for reading and updating settings.
 
-### Service fees (`/dashboard/settings`, `/api/v1/admin/wallet/fees`)
+### Service fees (`/dashboard/settings?tab=fees`, `/api/v1/admin/wallet/fees`)
 
 - The API stores fees as `basis_points` (100 = 1%) and `fixed_minor` (1000 = 1 LYD). The screen shows percent and dinars and converts on save (`settings/_components/fee-rules.ts`).
 - `PUT` needs `expected_version`; the screen sends the version it loaded, and reloads the list on `409`. Confirm that a version conflict returns `409`. The other fields default to no fee, so always send all of them.
 - Confirm that the percentage and the fixed amount are added together when both are set, and whether a change affects operations already in progress.
 - A service with `configurable: false` or no `version` is read-only. Ask how to set the first fee when `version` is null.
 - No permission name for fees is documented.
+
+### Terms (`/dashboard/settings?tab=terms`, `/api/v1/admin/terms`)
+
+- There is no update or delete, so a correction is a new version. New versions are written on `/dashboard/settings/terms/new`, and `?from=<id>` starts from the text of an existing version.
+- `published_at` is required on every version, and only `is_current` shows the state. The screen says "Published" only for the current version and shows a neutral date for the rest. Ask what `published_at` means before a version is published, and whether creating a version publishes it.
+- Ask whether publishing makes customers accept the terms again, and whether an old version can be published again. The screen offers publishing for every version that is not current.
+- The text has no language field. Ask how Arabic and English text should be stored.
+- There is no search or sorting, and the order of the list is not documented.
+- No permission name for terms is documented.
 
 ### Reviews (`/dashboard/reviews`, `/api/v1/admin/reviews`)
 

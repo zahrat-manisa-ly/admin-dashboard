@@ -19,7 +19,6 @@ const PUBLIC_ROUTES = [
   "/dashboard/reconciliation",
   "/dashboard/wallets",
   "/dashboard/wallet-operations",
-  "/dashboard/rewards",
   "/dashboard/promotions",
   "/dashboard/notifications",
   "/dashboard/campaigns",

@@ -21,7 +21,6 @@ export const translatedPaths = new Set([
   "wallet-operations",
   "deposits",
   "reconciliation",
-  "rewards",
   "users",
   "roles-permissions",
   "profile",
