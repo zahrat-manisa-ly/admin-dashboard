@@ -28,6 +28,8 @@
   "switchToDark": "التبديل إلى الوضع الداكن",
   "banners": "اللافتات الإعلانية",
   "marketing": "التسويق",
+  "notifications": "الإشعارات",
+  "notificationsUnread": "الإشعارات، غير المقروء: {count}",
   "settings": "الإعدادات",
   "system": "النظام",
   "reviews": "التقييمات",

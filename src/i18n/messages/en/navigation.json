@@ -28,6 +28,8 @@
   "switchToDark": "Switch to dark mode",
   "banners": "Banners",
   "marketing": "Marketing",
+  "notifications": "Notifications",
+  "notificationsUnread": "Notifications, {count} unread",
   "settings": "Settings",
   "system": "System",
   "reviews": "Reviews",

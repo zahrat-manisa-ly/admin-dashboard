@@ -5,7 +5,15 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { BellIcon, CheckCheckIcon, ExternalLinkIcon, ListTodoIcon, Trash2Icon } from "lucide-react";
+import {
+  BellIcon,
+  BellRingIcon,
+  CheckCheckIcon,
+  ExternalLinkIcon,
+  ListTodoIcon,
+  MailOpenIcon,
+  Trash2Icon,
+} from "lucide-react";
 
 import { usePermissions } from "@/app/(main)/dashboard/_components/access/access.queries";
 import { AccessError } from "@/app/(main)/dashboard/_components/access/access-feedback";
@@ -22,7 +30,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
@@ -160,14 +168,34 @@ export function NotificationsWorkspace() {
       {/* //--------stats----// */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
-          { label: t("notifications.total"), value: total },
-          { label: t("notifications.unreadCount"), value: unreadCount },
-          { label: t("notifications.readCount"), value: readCount },
+          {
+            label: t("notifications.total"),
+            value: total,
+            icon: BellIcon,
+            tone: "bg-foreground/5 text-muted-foreground",
+          },
+          {
+            label: t("notifications.unreadCount"),
+            value: unreadCount,
+            icon: BellRingIcon,
+            tone: "bg-primary/10 text-primary",
+          },
+          {
+            label: t("notifications.readCount"),
+            value: readCount,
+            icon: MailOpenIcon,
+            tone: "bg-success/15 text-success",
+          },
         ].map((stat) => (
           <Card key={stat.label} className="gap-0 py-0">
-            <CardContent className="flex items-center justify-between gap-3 p-4">
-              <span className="text-muted-foreground text-sm">{stat.label}</span>
-              <span className="font-semibold text-2xl tabular-nums">{formatNumber(stat.value)}</span>
+            <CardContent className="flex items-center gap-3 p-4">
+              <span className={cn("grid size-11 shrink-0 place-items-center rounded-lg", stat.tone)} aria-hidden="true">
+                <stat.icon className="size-5" />
+              </span>
+              <div className="flex min-w-0 flex-col gap-1">
+                <span className="font-semibold text-2xl tabular-nums leading-none">{formatNumber(stat.value)}</span>
+                <span className="text-muted-foreground text-sm">{stat.label}</span>
+              </div>
             </CardContent>
           </Card>
         ))}
@@ -176,27 +204,21 @@ export function NotificationsWorkspace() {
 
       {/* //--------inbox----// */}
       <Card className="gap-0 py-0">
-        <CardHeader className="border-b">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-col gap-1">
-              <CardTitle className="flex items-center gap-2">
-                {t("notifications.title")}
+        <CardHeader className="border-b py-3!">
+          <Tabs value={filter} onValueChange={(value) => setFilter(value as NotificationReadFilter)}>
+            <TabsList variant="line" aria-label={t("notifications.title")}>
+              <TabsTrigger value="all">{t("notifications.all")}</TabsTrigger>
+              <TabsTrigger value="unread">
+                {t("notifications.unread")}
                 {unreadCount > 0 ? (
                   <Badge variant="secondary" className="bg-primary/10 font-normal text-primary">
                     {formatNumber(unreadCount)}
                   </Badge>
                 ) : null}
-              </CardTitle>
-              <CardDescription>{t("notifications.description")}</CardDescription>
-            </div>
-            <Tabs value={filter} onValueChange={(value) => setFilter(value as NotificationReadFilter)}>
-              <TabsList variant="line">
-                <TabsTrigger value="all">{t("notifications.all")}</TabsTrigger>
-                <TabsTrigger value="unread">{t("notifications.unread")}</TabsTrigger>
-                <TabsTrigger value="read">{t("notifications.read")}</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
+              </TabsTrigger>
+              <TabsTrigger value="read">{t("notifications.read")}</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </CardHeader>
         <CardContent className="px-0" aria-busy={listQuery.isFetching}>
           {items.length === 0 ? (
@@ -296,10 +318,11 @@ function NotificationRow({
   return (
     <div className={cn("flex items-start gap-3 px-4 py-3", unread && "bg-primary/5", busy && "opacity-60")}>
       <NotificationIcon icon={notification.icon} unread={unread} />
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex flex-col gap-1">
-          <p className={cn("text-sm", unread ? "font-medium text-foreground" : "text-foreground")}>
-            {notification.body}
+      <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          {/* The backend sends each notification in its own language, so isolate it to keep its punctuation in place. */}
+          <p className={cn("break-words text-foreground text-sm", unread && "font-medium")}>
+            <bdi>{notification.body}</bdi>
           </p>
           <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
             <span>{createdLabel}</span>
@@ -309,10 +332,16 @@ function NotificationRow({
                 {t("notifications.todo")}
               </Badge>
             ) : null}
-            {unread ? <span className="size-1.5 rounded-full bg-primary" aria-hidden /> : null}
+            {unread ? (
+              <>
+                <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                <span className="sr-only">{t("notifications.unread")}</span>
+              </>
+            ) : null}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Ghost buttons have side padding, so pull the group back to line up with the text and the card edge. */}
+        <div className="-ms-2.5 flex shrink-0 flex-wrap items-center gap-1 sm:ms-0 sm:-me-2.5">
           {notification.url ? (
             <Button variant="secondary" size="sm" asChild>
               <a href={notification.url} target="_blank" rel="noreferrer">

@@ -22,6 +22,7 @@ export const translatedNavItems: Record<string, string> = {
   "/dashboard/promotions": "navigation.promotions",
   "/dashboard/banners": "navigation.banners",
   "/dashboard/posts": "navigation.posts",
+  "/dashboard/notifications": "navigation.notifications",
   "/dashboard/settings": "navigation.settings",
 };
 

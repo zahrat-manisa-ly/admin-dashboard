@@ -122,6 +122,7 @@ export const customersKeys = {
 export const notificationsKeys = {
   all: ["notifications-v1"] as const,
   list: (filter: NotificationReadFilter) => ["notifications-v1", filter] as const,
+  unreadCount: ["notifications-v1", "unread-count"] as const,
 };
 //-------end-notifications-keys----//
 

@@ -15,6 +15,7 @@ import { messages } from "@/i18n/messages";
 import { getPreference } from "@/server/server-actions";
 
 import { AccountSwitcher } from "./_components/header/account-switcher";
+import { NotificationsButton } from "./_components/header/notifications-button";
 import { SearchDialog } from "./_components/header/search-dialog";
 import { ThemeSwitcher } from "./_components/header/theme-switcher";
 
@@ -67,6 +68,7 @@ export default async function Layout({ children }: Readonly<{ children: ReactNod
               </div>
               <div className="flex items-center gap-2">
                 <LanguageSwitcher />
+                <NotificationsButton />
                 <ThemeSwitcher />
                 <AccountSwitcher />
               </div>
